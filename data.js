@@ -89,18 +89,6 @@ const AMERICA_DATA = {
           destaque: "",
         },
         {
-          num: 1,
-          nome: "João Vitor",
-          pos: "Zagueiro",
-          idade: 0,
-          nac: "Brasil",
-          foto: "img/atletas/joao-vitor.jpeg",
-          jogos: 0,
-          minutos: "",
-          bio: "",
-          destaque: "",
-        },
-        {
           num: 3,
           nome: "Lucas Gabriel",
           pos: "Zagueiro",

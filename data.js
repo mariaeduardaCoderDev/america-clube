@@ -149,7 +149,7 @@ const AMERICA_DATA = {
           destaque: "",
         },
         {
-          num: 15,
+          num: 16,
           nome: "Wellington",
           pos: "Lateral Direito",
           idade: 0,

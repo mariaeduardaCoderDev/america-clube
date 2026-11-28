@@ -114,7 +114,7 @@ const AMERICA_DATA = {
         },
         {
           num: 0,
-          nome: "Gustavo",
+          nome: "Gustavo Pereira",
           pos: "Lateral Esquerdo",
           idade: 23,
           nac: "Brasil",

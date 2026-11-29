@@ -12,7 +12,7 @@ const AMERICA_DATA = {
     {
       cargo: "Vice-Presidência",
       icone: "fa-user-tie",
-      nome: "A definir",
+      nome: "Vaga disponível",
       subtitulo: "Em processo de nomeação",
       foto: "",
       bio: "Cargo em aberto para composição da diretoria executiva.",
@@ -21,7 +21,7 @@ const AMERICA_DATA = {
     {
       cargo: "Diretoria de Futebol",
       icone: "fa-futbol",
-      nome: "A definir",
+      nome: "Vaga disponível",
       subtitulo: "Planejamento esportivo e elenco",
       foto: "",
       bio: "Responsável pela gestão do elenco, comissão técnica e competições.",
@@ -30,7 +30,7 @@ const AMERICA_DATA = {
     {
       cargo: "Comercial & Finanças",
       icone: "fa-handshake",
-      nome: "A definir",
+      nome: "Vaga disponível",
       subtitulo: "Captação de recursos e parcerias",
       foto: "",
       bio: "Foco em patrocínios locais, transparência financeira e relacionamento.",
@@ -48,28 +48,28 @@ const AMERICA_DATA = {
       comissao: [
         {
           cargo: "Técnico",
-          nome: "A definir",
+          nome: "Vaga disponível",
           cert: "",
           foto: "",
           ativo: false,
         },
         {
           cargo: "Auxiliar Técnico",
-          nome: "A definir",
+          nome: "Vaga disponível",
           cert: "",
           foto: "",
           ativo: false,
         },
         {
           cargo: "Preparador Físico",
-          nome: "A definir",
+          nome: "Vaga disponível",
           cert: "",
           foto: "",
           ativo: false,
         },
         {
           cargo: "Executivo de Futebol",
-          nome: "A definir",
+          nome: "Vaga disponível",
           cert: "",
           foto: "",
           ativo: false,

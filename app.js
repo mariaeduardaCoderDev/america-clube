@@ -389,9 +389,9 @@ function renderInicio() {
                                 (noticia) => `
                                 <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
                                     <div class="h-44 emerald-gradient p-6 flex flex-col justify-between text-white relative overflow-hidden">
-                                        ${noticia.imagem ? `<img src="${noticia.imagem}" alt="${noticia.titulo}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'"><div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>` : `<i class="fa-solid ${noticia.imagemIcone} text-7xl text-white/10 absolute -right-3 -bottom-3"></i>`}
+                                        ${noticia.imagem ? `<img src="${noticia.imagem}" alt="${noticia.titulo}" class="absolute inset-0 w-full h-full ${noticia.imagemContain ? "object-contain bg-white pt-12 pb-9 px-4" : "object-cover"}" onerror="this.style.display='none'">${noticia.imagemContain ? "" : `<div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>`}` : `<i class="fa-solid ${noticia.imagemIcone} text-7xl text-white/10 absolute -right-3 -bottom-3"></i>`}
                                         <span class="relative z-10 bg-america-950/70 backdrop-blur-sm text-emerald-300 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full w-fit">${noticia.categoria}</span>
-                                        <span class="relative z-10 text-xs text-emerald-100 font-medium">${noticia.data}</span>
+                                        <span class="relative z-10 text-xs text-emerald-100 font-medium ${noticia.imagemContain ? "bg-america-950/70 px-2.5 py-0.5 rounded-full" : ""}">${noticia.data}</span>
                                     </div>
                                     <div class="p-6 flex-grow flex flex-col justify-between">
                                         <div>
@@ -422,7 +422,7 @@ function renderHistoria() {
                 <section class="bg-america-900 text-white py-16 border-b border-america-700">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <span class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-400">Legado & Identidade</span>
-                        <h1 class="font-display text-3xl sm:text-5xl font-black uppercase mt-2">Início de um Século de Glórias</h1>
+                        <h1 class="font-display text-3xl sm:text-5xl font-black uppercase mt-2">Mais de um Século de Glórias</h1>
                         <p class="text-slate-300 max-w-3xl mt-4 text-base sm:text-lg">
                             Em 2026, o América Clube começou a construir uma trajetória pautada pela paixão popular, pioneirismo esportivo e orgulho de carregar o mapa do continente no peito.
                         </p>
@@ -889,12 +889,12 @@ function renderNoticias() {
                                 (n) => `
                                 <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
                                     <div class="h-48 emerald-gradient p-6 flex flex-col justify-between text-white relative">
-                                        ${n.imagem ? `<img src="${n.imagem}" alt="${n.titulo}" class="absolute inset-0 w-full h-full object-cover" onerror="this.style.display='none'"><div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>` : `<i class="fa-solid ${n.imagemIcone} text-8xl text-white/10 absolute right-4 bottom-2"></i>`}
+                                        ${n.imagem ? `<img src="${n.imagem}" alt="${n.titulo}" class="absolute inset-0 w-full h-full ${n.imagemContain ? "object-contain bg-white pt-12 pb-9 px-4" : "object-cover"}" onerror="this.style.display='none'">${n.imagemContain ? "" : `<div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>`}` : `<i class="fa-solid ${n.imagemIcone} text-8xl text-white/10 absolute right-4 bottom-2"></i>`}
                                         <div class="relative z-10 flex items-center justify-between">
                                             <span class="bg-america-950/75 text-emerald-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">${n.categoria}</span>
-                                            <span class="text-xs text-emerald-100">${n.data}</span>
+                                            <span class="text-xs text-emerald-100 ${n.imagemContain ? "bg-america-950/70 px-2.5 py-0.5 rounded-full" : ""}">${n.data}</span>
                                         </div>
-                                        <span class="relative z-10 text-xs text-emerald-200 font-medium">Por ${n.autor}</span>
+                                        <span class="relative z-10 text-xs text-emerald-200 font-medium w-fit ${n.imagemContain ? "bg-america-950/70 px-2.5 py-0.5 rounded-full" : ""}">Por ${n.autor}</span>
                                     </div>
                                     <div class="p-6 sm:p-8 flex-grow flex flex-col justify-between">
                                         <div>
@@ -1162,7 +1162,7 @@ function openNewsModal(id) {
                         <span><i class="fa-solid fa-user-pen mr-1 text-america-700"></i>${noticia.autor}</span>
                     </div>
                     <h2 class="font-display text-2xl sm:text-3xl font-black text-america-900 leading-snug">${noticia.titulo}</h2>
-                    ${noticia.imagem ? `<div class="rounded-2xl overflow-hidden"><img src="${noticia.imagem}" alt="${noticia.titulo}" class="w-full h-64 sm:h-96 object-cover" onerror="this.parentElement.style.display='none'"></div>` : ""}
+                    ${noticia.imagem ? `<div class="rounded-2xl overflow-hidden"><img src="${noticia.imagem}" alt="${noticia.titulo}" class="w-full h-64 sm:h-96 ${noticia.imagemContain ? "object-contain bg-white p-4" : "object-cover"}" onerror="this.parentElement.style.display='none'"></div>` : ""}
                     <div class="text-sm text-slate-700 space-y-4 leading-relaxed pt-2">
                         ${noticia.conteudo}
                     </div>

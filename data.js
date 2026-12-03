@@ -260,6 +260,7 @@ const AMERICA_DATA = {
 
     imagemIcone: "fa-handshake",
     imagem: "img/patrocinadores/escamaprata.jpeg",
+    imagemContain: true,
 
     conteudo: `
       <p class="mb-5">

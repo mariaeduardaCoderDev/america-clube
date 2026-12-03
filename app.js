@@ -844,6 +844,7 @@ function renderNoticias() {
     "Futebol",
     "Modalidades",
     "Institucional",
+    "Parcerias",
     "Mercado",
   ];
   const lista =

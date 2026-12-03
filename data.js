@@ -250,6 +250,72 @@ const AMERICA_DATA = {
  
   noticias: [
   {
+    id: 2,
+    categoria: "Parcerias",
+    titulo: "Pesqueiro Escama de Prata é o novo parceiro oficial do América Clube",
+    resumo:
+      "Poucos dias após a fundação, o América Clube anuncia sua primeira parceria: o Pesqueiro Escama de Prata passa a apoiar o projeto e entra para a lista de parceiros oficiais do clube.",
+    data: "03 Dez 2026",
+    autor: "Assessoria de Imprensa AC",
+
+    imagemIcone: "fa-handshake",
+    imagem: "img/patrocinadores/escamaprata.jpeg",
+
+    conteudo: `
+      <p class="mb-5">
+        O América Clube tem um motivo a mais para comemorar neste início de trajetória. A instituição anuncia o Pesqueiro Escama de Prata como seu novo parceiro oficial, em uma união que reforça o compromisso do clube com a construção de uma estrutura sólida e com o fortalecimento dos laços com a comunidade.
+      </p>
+
+      <p class="mb-5">
+        A parceria chega em um momento muito importante. Fundado em 23 de novembro de 2026, o clube dá seus primeiros passos e conta com o apoio de quem acredita no projeto desde o começo. Para uma instituição que está nascendo, cada gesto de confiança tem um valor enorme e ajuda a transformar planos em realidade.
+      </p>
+
+      <h2 class="text-3xl font-bold mt-10 mb-5">
+        Quem acredita desde o início
+      </h2>
+
+      <p class="mb-5">
+        Ao se juntar ao América Clube neste momento, o Pesqueiro Escama de Prata demonstra confiança no trabalho que está sendo desenvolvido e na proposta de construir um clube organizado, próximo de sua gente e comprometido com o crescimento do futebol amador.
+      </p>
+
+      <p class="mb-5">
+        Ser parceiro fundador significa fazer parte da história desde a primeira página. A marca do Escama de Prata passa a ser associada ao projeto em sua fase de formação, acompanhando a evolução do clube e dividindo com ele as conquistas que virão.
+      </p>
+
+      <h2 class="text-3xl font-bold mt-10 mb-5">
+        Parceria que fortalece o projeto
+      </h2>
+
+      <p class="mb-5">
+        O apoio de parceiros locais é fundamental para que um clube independente consiga se estruturar, planejar suas atividades e olhar para o futuro com mais segurança. A chegada do Pesqueiro Escama de Prata representa um passo importante nessa direção e mostra que o projeto já começa a despertar o interesse e o carinho de quem faz parte da comunidade.
+      </p>
+
+      <p class="mb-5">
+        A diretoria, liderada pela presidente Maria Eduarda, agradece a confiança depositada no clube e reforça que as parcerias serão conduzidas com transparência, respeito e responsabilidade, valorizando sempre quem decide caminhar junto com o América.
+      </p>
+
+      <h2 class="text-3xl font-bold mt-10 mb-5">
+        Valorize quem apoia o clube
+      </h2>
+
+      <p class="mb-5">
+        Torcedores e simpatizantes também têm um papel importante nessa história. Prestigiar quem apoia o clube é uma forma de retribuir o investimento e fortalecer ainda mais a rede de apoio ao América. Que tal conhecer o Pesqueiro Escama de Prata e levar a família e os amigos para um momento de lazer?
+      </p>
+
+      <p class="mb-5">
+        O América Clube segue aberto a novas parcerias. Empresas e empreendedores que desejam associar sua marca a um projeto novo, com paixão pelo esporte e muita vontade de crescer, podem entrar em contato pelo canal comercial do clube.
+      </p>
+
+      <p class="font-bold text-xl mt-10 mb-4">
+        Uma nova parceria, um novo capítulo e muita história pela frente.
+      </p>
+
+      <p class="font-bold text-2xl mt-6">
+        SEJA BEM-VINDO, PESQUEIRO ESCAMA DE PRATA!
+      </p>
+    `,
+  },
+  {
     id: 1,
     categoria: "Institucional",
     titulo: "América Clube é oficialmente fundado e inicia sua trajetória no futebol",

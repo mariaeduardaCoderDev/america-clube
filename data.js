@@ -234,7 +234,7 @@ const AMERICA_DATA = {
          },
         {
            num: 20,
-           nome: "Eduardo",
+           nome: "Eduardo Silva",
            pos: "Atacante",
            idade: 25,
            nac: "Brasil",

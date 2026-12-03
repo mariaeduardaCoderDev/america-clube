@@ -422,7 +422,7 @@ function renderHistoria() {
                 <section class="bg-america-900 text-white py-16 border-b border-america-700">
                     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                         <span class="text-xs font-bold uppercase tracking-[0.25em] text-emerald-400">Legado & Identidade</span>
-                        <h1 class="font-display text-3xl sm:text-5xl font-black uppercase mt-2">Mais de um Século de Glórias</h1>
+                        <h1 class="font-display text-3xl sm:text-5xl font-black uppercase mt-2">Início de um Século de Glórias</h1>
                         <p class="text-slate-300 max-w-3xl mt-4 text-base sm:text-lg">
                             Em 2026, o América Clube começou a construir uma trajetória pautada pela paixão popular, pioneirismo esportivo e orgulho de carregar o mapa do continente no peito.
                         </p>

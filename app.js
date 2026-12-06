@@ -517,7 +517,6 @@ function gestaoIniciais(nome) {
     .toUpperCase();
 }
 
-// Avatar: foto (se existir e carregar) -> iniciais -> ícone do cargo
 function gestaoAvatar(item, sizeClasses, textClasses) {
   const conteudo = item.ativo
     ? `<span class="font-sport font-bold ${textClasses}">${gestaoIniciais(item.nome)}</span>`
@@ -1180,7 +1179,6 @@ function openNewsModal(id) {
 }
 
 // ==================== TELA CHEIA DO MODAL ====================
-// Aplica os estilos direto no elemento (não depende do style.css nem de cache)
 function setModalFullscreen(ativo) {
   const modal = document.getElementById("universal-modal");
   const panel = document.getElementById("modal-panel");
@@ -1208,7 +1206,6 @@ function setModalFullscreen(ativo) {
     flex: v("1 1 auto"),
     minHeight: v("0"),
   });
-  // Trava a rolagem da página ao fundo enquanto está em tela cheia
   document.body.style.overflow = ativo ? "hidden" : "";
 }
 

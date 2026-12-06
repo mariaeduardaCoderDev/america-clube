@@ -653,7 +653,26 @@ function renderGestao() {
 // ==================== 3. SEÇÃO: MODALIDADES & ELENCOS ====================
 function renderModalidades() {
   const mod = AMERICA_DATA.modalidades[currentState.modalidadeAtiva];
-  const posicoes = ["Todos", ...new Set(mod.atletas.map((a) => a.pos))];
+  const ORDEM_POSICOES = [
+    "Goleiro",
+    "Lateral Direito",
+    "Lateral Esquerdo",
+    "Lateral",
+    "Zagueiro",
+    "Volante",
+    "Meio Campo",
+    "Atacante",
+  ];
+  const idxPos = (p) => {
+    const i = ORDEM_POSICOES.indexOf(p);
+    return i === -1 ? ORDEM_POSICOES.length : i; // desconhecidas vão pro fim
+  };
+  const posicoes = [
+    "Todos",
+    ...[...new Set(mod.atletas.map((a) => a.pos))].sort(
+      (a, b) => idxPos(a) - idxPos(b),
+    ),
+  ];
 
   const atletasFiltrados = mod.atletas.filter((a) => {
     const matchPos =

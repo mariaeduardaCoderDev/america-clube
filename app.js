@@ -300,7 +300,7 @@ function renderInicio() {
                                         <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-2">
                                             <i class="fa-solid fa-calendar-day"></i> Próximo Jogo
                                         </span>
-                                        <span class="bg-america-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-md uppercase">Campeonato a definir</span>
+                                        <span class="bg-america-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-md uppercase">Amistoso</span>
                                     </div>
 
                                     <!-- Confronto -->

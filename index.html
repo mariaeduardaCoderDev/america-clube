@@ -145,6 +145,13 @@
               Modalidades & Elencos
             </button>
             <button
+              onclick="navigateTo('partidas')"
+              data-nav="partidas"
+              class="nav-btn px-3 py-2 rounded-t transition text-slate-200 hover:text-white"
+            >
+              Jogos
+            </button>
+            <button
               onclick="navigateTo('noticias')"
               data-nav="noticias"
               class="nav-btn px-3 py-2 rounded-t transition text-slate-200 hover:text-white"
@@ -217,6 +224,14 @@
         >
           <i class="fa-solid fa-futbol w-5 text-center text-emerald-400"></i>
           <span>Modalidades & Elencos</span>
+        </button>
+        <button
+          onclick="navigateTo('partidas')"
+          data-mnav="partidas"
+          class="mnav-btn flex items-center gap-3 w-full text-left px-4 py-3.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-america-800 hover:text-white transition"
+        >
+          <i class="fa-solid fa-clipboard-list w-5 text-center text-emerald-400"></i>
+          <span>Jogos & Resultados</span>
         </button>
         <button
           onclick="navigateTo('noticias')"
@@ -411,6 +426,14 @@
               </li>
               <li>
                 <button
+                  onclick="navigateTo('partidas')"
+                  class="hover:text-emerald-400 transition"
+                >
+                  Jogos & Resultados
+                </button>
+              </li>
+              <li>
+                <button
                   onclick="navigateTo('noticias')"
                   class="hover:text-emerald-400 transition"
                 >
@@ -523,6 +546,7 @@
     ></div>
 
     <script src="data.js?v=2"></script>
+    <script src="partidas.js?v=1"></script>
     <script src="app.js?v=2"></script>
 
   </body>

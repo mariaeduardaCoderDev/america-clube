@@ -260,6 +260,52 @@ const AMERICA_DATA = {
     },
   },
  
+  partidas: [
+    // ---------- MODELO ----------
+    // {
+    //   data: "2026-12-20",              // AAAA-MM-DD
+    //   horario: "15:00",
+    //   competicao: "Amistoso",
+    //   fase: "Rodada 1",                // opcional
+    //   local: "Nome do estádio / campo",
+    //   mandante: true,                  // true = América em casa | false = visitante
+    //   adversario: "Nome do adversário",
+    //   adversarioEscudo: "",            // opcional: "img/adversarios/time.png"
+    //   status: "finalizada",            // "finalizada" ou "agendada"
+    //   golsAmerica: 2,
+    //   golsAdversario: 1,
+    //   penaltis: { america: 4, adversario: 3 },   // opcional (só se houve disputa)
+    //   arbitro: "",                     // opcional
+    //   publico: "",                     // opcional
+    //   duracao: 90,                     // opcional (padrão 90)
+    //   escalacao: {
+    //     formacao: "4-4-2",
+    //     tecnico: "",
+    //     titulares: [1, 2, 3, 4, 13, 6, 7, 8, 10, 9, 15],   // números das camisas
+    //     reservas: [5, 19, 20, 22],
+    //   },
+    //   adversarioEscalacao: {           // opcional
+    //     formacao: "",
+    //     tecnico: "",
+    //     titulares: ["Fulano", "Beltrano"],
+    //     reservas: ["Ciclano"],
+    //   },
+    //   eventos: [
+    //     { min: 23, tipo: "gol", time: "america", jogador: 9, assistencia: 10 },
+    //     { min: 41, tipo: "amarelo", time: "adversario", jogador: "Fulano" },
+    //     { min: "45+2", tipo: "penalti", time: "america", jogador: 10 },
+    //     { min: 60, tipo: "sub", time: "america", entra: 19, sai: 20 },
+    //     { min: 75, tipo: "sub", time: "adversario", entra: "Ciclano", sai: "Beltrano", obs: "lesão" },
+    //   ],
+    //   estatisticas: {                  // opcional — sempre [América, Adversário]
+    //     posse: [55, 45], finalizacoes: [10, 6], finalizacoesAlvo: [5, 2],
+    //     escanteios: [5, 2], faltas: [11, 14],
+    //   },
+    //   resumo: "Texto curto sobre o jogo.",   // opcional
+    //   noticiaId: 3,                    // opcional: id de uma notícia com a cobertura completa
+    // },
+  ],
+
   noticias: [
   {
     id: 2,

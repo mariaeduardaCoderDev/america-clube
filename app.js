@@ -94,6 +94,7 @@ const ROTAS_VALIDAS = [
   "historia",
   "gestao",
   "modalidades",
+  "partidas",
   "noticias",
   "negocios",
   "contatos",
@@ -225,6 +226,9 @@ function navigateTo(route, param = null, origem = "usuario") {
     case "modalidades":
       container.innerHTML = renderModalidades();
       break;
+    case "partidas":
+      container.innerHTML = renderPartidas();
+      break;
     case "noticias":
       container.innerHTML = renderNoticias();
       break;
@@ -309,20 +313,20 @@ function renderInicio() {
 
                                         <div class="flex flex-col items-center justify-center w-1/3">
                                             <span class="font-sport text-3xl sm:text-4xl font-bold text-white tracking-widest"></span></span>
-                                            <span class="text-xs font-semibold text-slate-300 mt-1">Data a definir</span>
+                                            <span class="text-xs font-semibold text-slate-300 mt-1">13/12</span>
                                         </div>
 
                                         <div class="flex flex-col items-center text-center w-1/3">
                                             <div class="w-16 h-16 sm:w-20 sm:h-20 mb-2 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center">
                                                 <i class="fa-solid fa-shield text-3xl text-slate-300"></i>
                                             </div>
-                                            <span class="font-display font-extrabold text-sm sm:text-base uppercase">Adversário a definir</span>
+                                            <span class="font-display font-extrabold text-sm sm:text-base uppercase">Casabranquense F.C</span>
                                             <span class="text-[11px] text-slate-400">Visitante</span>
                                         </div>
                                     </div>
 
                                     <div class="bg-america-900/90 rounded-xl p-3.5 text-center text-xs text-slate-300 mb-5 border border-america-800">
-                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>Local a definir</strong> • Horário a definir
+                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>Campo da Vila Carvalho</strong> • 08:00
                                     </div>
                                 </div>
                             </div>
@@ -1147,6 +1151,25 @@ function openAthleteModal(modKey, idx) {
                         <div class="bg-gelo p-4 rounded-xl border border-slate-200 text-center">
                             <span class="block text-xs font-bold uppercase text-slate-500">Minutagem em Campo</span>
                             <span class="font-sport text-2xl font-bold text-america-900 mt-1 block">${atleta.minutos}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="bg-gelo p-3 rounded-xl border border-slate-200 text-center">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500">Gols</span>
+                            <span class="font-sport text-xl font-bold text-america-900 block">${atleta.gols || 0}</span>
+                        </div>
+                        <div class="bg-gelo p-3 rounded-xl border border-slate-200 text-center">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500">Assist.</span>
+                            <span class="font-sport text-xl font-bold text-america-900 block">${atleta.assistencias || 0}</span>
+                        </div>
+                        <div class="bg-gelo p-3 rounded-xl border border-slate-200 text-center">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500"><i class="fa-solid fa-square text-yellow-400"></i> Amarelos</span>
+                            <span class="font-sport text-xl font-bold text-america-900 block">${atleta.amarelos || 0}</span>
+                        </div>
+                        <div class="bg-gelo p-3 rounded-xl border border-slate-200 text-center">
+                            <span class="block text-[10px] font-bold uppercase text-slate-500"><i class="fa-solid fa-square text-red-500"></i> Vermelhos</span>
+                            <span class="font-sport text-xl font-bold text-america-900 block">${atleta.vermelhos || 0}</span>
                         </div>
                     </div>
 

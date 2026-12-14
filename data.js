@@ -317,6 +317,8 @@ const AMERICA_DATA = {
     {
       adversario: "Casabranquense",
       adversarioEscudo: "img/adversarios/casabranquense.jpeg",
+      data: "2026-12-13",
+      competicao: "Amistoso",
       status: "finalizada",
       golsAmerica: 4,
       golsAdversario: 4,

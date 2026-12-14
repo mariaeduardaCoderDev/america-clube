@@ -317,7 +317,7 @@ function renderInicio() {
 
                                         <div class="flex flex-col items-center justify-center w-1/3">
                                             <span class="font-sport text-3xl sm:text-4xl font-bold text-white tracking-widest"></span></span>
-                                            <span class="text-xs font-semibold text-slate-300 mt-1">${prox.data ? `${diaSemana(prox.data)} ${dataCurta(prox.data)}` : "Data a definir"}</span>
+                                            <span class="text-xs font-semibold text-slate-300 mt-1">${prox.data ? `${diaSemana(prox.data)} ${dataCurta(prox.data)}` : "13/12/2026"}</span>
                                         </div>
 
                                         <div class="flex flex-col items-center text-center w-1/3">

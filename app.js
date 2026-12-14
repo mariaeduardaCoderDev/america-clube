@@ -317,7 +317,7 @@ function renderInicio() {
 
                                         <div class="flex flex-col items-center justify-center w-1/3">
                                             <span class="font-sport text-3xl sm:text-4xl font-bold text-white tracking-widest"></span></span>
-                                            <span class="text-xs font-semibold text-slate-300 mt-1">${prox.data ? `${diaSemana(prox.data)} ${dataCurta(prox.data)}` : "13/12/2026"}</span>
+                                            <span class="text-xs font-semibold text-slate-300 mt-1">${prox.data ? `${diaSemana(prox.data)} ${dataCurta(prox.data)}` : "Data a definir"}</span>
                                         </div>
 
                                         <div class="flex flex-col items-center text-center w-1/3">
@@ -328,7 +328,7 @@ function renderInicio() {
                                     </div>
 
                                     <div class="bg-america-900/90 rounded-xl p-3.5 text-center text-xs text-slate-300 mb-5 border border-america-800">
-                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>${prox.local || "Campo Vila Carvalho"}</strong> • ${prox.horario || "Horário a definir"}
+                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>${prox.local || "Local a definir"}</strong> • ${prox.horario || "Horário a definir"}
                                     </div>
                                 </div>
                             </div>
@@ -1141,7 +1141,7 @@ function openAthleteModal(modKey, idx) {
                         <div>
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">#${atleta.num} • ${atleta.pos}</span>
                             <h3 class="font-display text-2xl font-black">${atleta.nome}</h3>
-                            <p class="text-xs text-slate-300">${atleta.nac} • ${atleta.idade} anos • Contratado 2024</p>
+                            <p class="text-xs text-slate-300">${atleta.nac} • ${atleta.idade} anos • Contratado 2026</p>
                         </div>
                     </div>
 

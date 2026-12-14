@@ -324,9 +324,9 @@ const AMERICA_DATA = {
       golsAdversario: 4,
       escalacao: {
         formacao: "4-3-3",
-        // Camisas: Tadeu 1, Lucas 3, Vinícius 2, Gustavo 13, Andry 4, Renan 5, Ryan 6, Vitorino(Vitor) 19, Dudu(Eduardo) 20, Juliano 22, Junior(Valdir Jr) 7
-        titulares: [1, 3, 2, 13, 4, 5, 6, 19, 20, 22, 7],
-        reservas: [8, 10, 9, 15],
+        // Camisas: Tadeu 1, Lucas 3, Vinícius 2, Gustavo 13, Ryan 6 (lateral), Renan 5, Nei(Weverton) 10, Vitorino(Vitor) 19, Dudu(Eduardo) 20, Juliano 22, Victor 15
+        titulares: [1, 3, 2, 13, 6, 5, 10, 19, 20, 22, 15],
+        reservas: [7, 4, 8, 9],
       },
       eventos: [
         // Sem "min" = minuto ainda não informado
@@ -334,8 +334,8 @@ const AMERICA_DATA = {
         { tipo: "gol", time: "america", jogador: 22, assistencia: 13 },  // Juliano ← Gustavo
         { tipo: "gol", time: "america", jogador: 22, assistencia: 20 },  // Juliano ← Eduardo
         { tipo: "gol", time: "america", jogador: 20, assistencia: 15 },  // Dudu ← Victor
-        { tipo: "sub", time: "america", entra: 15, sai: 7 },             // Victor entra no lugar do Junior
-        { tipo: "sub", time: "america", entra: 10, sai: 4, obs: "Ryan recuou para a lateral direita" }, // Nei entra
+        { tipo: "sub", time: "america", entra: 7, sai: 15 },             // Junior entra no lugar do Victor
+        { tipo: "sub", time: "america", entra: 4, sai: 10, obs: "Ryan foi da lateral para o meio-campo" }, // Andry entra no lugar do Nei
       ],
     },
   ],

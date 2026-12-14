@@ -328,7 +328,7 @@ function renderInicio() {
                                     </div>
 
                                     <div class="bg-america-900/90 rounded-xl p-3.5 text-center text-xs text-slate-300 mb-5 border border-america-800">
-                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>${prox.local || "Local a definir"}</strong> • ${prox.horario || "Horário a definir"}
+                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>${prox.local || "Campo Vila Carvalho"}</strong> • ${prox.horario || "Horário a definir"}
                                     </div>
                                 </div>
                             </div>

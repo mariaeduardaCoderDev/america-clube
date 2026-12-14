@@ -252,6 +252,10 @@ function navigateTo(route, param = null, origem = "usuario") {
 // ==================== 1. SEÇÃO: Início ====================
 function renderInicio() {
   const destaquesNoticias = AMERICA_DATA.noticias.slice(0, 3);
+  const prox = proximaPartida() || {};
+  const proxIdx = AMERICA_DATA.partidas.indexOf(prox);
+  const proxCasa = prox.mandante === true ? "Mandante" : prox.mandante === false ? "Visitante" : "";
+  const proxFora = prox.mandante === true ? "Visitante" : prox.mandante === false ? "Mandante" : "";
   return `
             <div class="fade-in">
                 <!-- HERO BANNER COM ILUMINAÇÃO DE ESTÁDIO -->
@@ -295,12 +299,12 @@ function renderInicio() {
 
                             <!-- Card Próximo Jogo em Destaque -->
                             <div class="lg:col-span-5">
-                                <div class="bg-america-950/90 backdrop-blur-md border border-emerald-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                                <div ${proxIdx >= 0 ? `onclick="openPartidaModal(${proxIdx})"` : ""} class="${proxIdx >= 0 ? "cursor-pointer " : ""}bg-america-950/90 backdrop-blur-md border border-emerald-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
                                     <div class="flex items-center justify-between border-b border-america-800 pb-4 mb-6">
                                         <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 flex items-center gap-2">
                                             <i class="fa-solid fa-calendar-day"></i> Próximo Jogo
                                         </span>
-                                        <span class="bg-america-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-md uppercase">Amistoso</span>
+                                        <span class="bg-america-800 text-white text-[11px] font-bold px-2.5 py-1 rounded-md uppercase">${prox.competicao || "Campeonato a definir"}</span>
                                     </div>
 
                                     <!-- Confronto -->
@@ -308,25 +312,23 @@ function renderInicio() {
                                         <div class="flex flex-col items-center text-center w-1/3">
                                             <div class="w-16 h-16 sm:w-20 sm:h-20 mb-2">${getAmericaCrestSVG()}</div>
                                             <span class="font-display font-extrabold text-sm sm:text-base uppercase">América Clube</span>
-                                            <span class="text-[11px] text-emerald-400">Mandante</span>
+                                            <span class="text-[11px] text-emerald-400">${proxCasa}</span>
                                         </div>
 
                                         <div class="flex flex-col items-center justify-center w-1/3">
                                             <span class="font-sport text-3xl sm:text-4xl font-bold text-white tracking-widest"></span></span>
-                                            <span class="text-xs font-semibold text-slate-300 mt-1">13/12</span>
+                                            <span class="text-xs font-semibold text-slate-300 mt-1">${prox.data ? `${diaSemana(prox.data)} ${dataCurta(prox.data)}` : "Data a definir"}</span>
                                         </div>
 
                                         <div class="flex flex-col items-center text-center w-1/3">
-                                            <div class="w-16 h-16 sm:w-20 sm:h-20 mb-2 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center">
-                                                <i class="fa-solid fa-shield text-3xl text-slate-300"></i>
-                                            </div>
-                                            <span class="font-display font-extrabold text-sm sm:text-base uppercase">Casabranquense F.C</span>
-                                            <span class="text-[11px] text-slate-400">Visitante</span>
+                                            ${escudoAdversario(prox, "w-16 h-16 sm:w-20 sm:h-20 mb-2")}
+                                            <span class="font-display font-extrabold text-sm sm:text-base uppercase">${prox.adversario || "Adversário a definir"}</span>
+                                            <span class="text-[11px] text-slate-400">${proxFora}</span>
                                         </div>
                                     </div>
 
                                     <div class="bg-america-900/90 rounded-xl p-3.5 text-center text-xs text-slate-300 mb-5 border border-america-800">
-                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>Campo da Vila Carvalho</strong> • 08:00
+                                        <i class="fa-solid fa-location-dot text-emerald-400 mr-1"></i> <strong>${prox.local || "Local a definir"}</strong> • ${prox.horario || "Horário a definir"}
                                     </div>
                                 </div>
                             </div>

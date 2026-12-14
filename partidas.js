@@ -59,6 +59,11 @@ function chaveJogador(ref, america = true) {
   return ref;
 }
 
+// Minuto não informado aparece como "–"
+function minTxt(m) {
+  return m == null || m === "" ? "–" : `${m}'`;
+}
+
 // Minuto pode ser 23 ou "45+2"
 function minutoJogo(m) {
   const [a, b] = String(m).split("+");
@@ -143,8 +148,10 @@ function calcularEstatisticasAtletas() {
     eventos.forEach((e) => {
       if (e.time !== "america") return;
       if (e.tipo === "sub") {
-        if (typeof e.entra === "number") entrada[e.entra] = minutoJogo(e.min);
-        if (typeof e.sai === "number") saida[e.sai] = minutoJogo(e.min);
+        // Substituição sem minuto informado: estima no intervalo (metade do jogo)
+        const mSub = e.min == null ? Math.round(dur / 2) : minutoJogo(e.min);
+        if (typeof e.entra === "number") entrada[e.entra] = mSub;
+        if (typeof e.sai === "number") saida[e.sai] = mSub;
       } else if (e.tipo === "vermelho" && typeof e.jogador === "number") {
         saida[e.jogador] = minutoJogo(e.min);
       }
@@ -262,6 +269,15 @@ function cartaoPartida(p) {
         </span>
       </div>
     </article>`;
+}
+
+// Próximo jogo (usado no card da página inicial): o agendado mais próximo; sem data vai para o fim
+function proximaPartida() {
+  return (
+    AMERICA_DATA.partidas
+      .filter((p) => !partidaFinalizada(p))
+      .sort((a, b) => chaveOrdem(a).localeCompare(chaveOrdem(b)))[0] || null
+  );
 }
 
 // ---------- PÁGINA: JOGOS & RESULTADOS ----------
@@ -447,7 +463,7 @@ function linhaDoTempo(p) {
       const obs = e.obs ? ` <span class="text-slate-500">(${e.obs})</span>` : "";
       return `
         <li class="flex items-start gap-3 p-3 rounded-xl border ${am ? "bg-emerald-50/60 border-emerald-200" : "bg-white border-slate-200"}">
-          <span class="font-sport text-sm font-bold w-12 text-america-900 flex-shrink-0">${e.min}'</span>
+          <span class="font-sport text-sm font-bold w-12 text-america-900 flex-shrink-0">${minTxt(e.min)}</span>
           <i class="fa-solid ${icone} ${cor} mt-0.5 w-5 text-center"></i>
           <div class="flex-grow text-sm">
             <span class="font-semibold text-slate-800">${rotulo}</span> — ${nomeJogador(e.jogador, am)}${assist}${obs}
@@ -470,7 +486,7 @@ function blocoSubstituicoes(p) {
       const am = e.time === "america";
       return `
         <li class="flex items-start gap-3 p-3 rounded-xl border ${am ? "bg-emerald-50/60 border-emerald-200" : "bg-white border-slate-200"}">
-          <span class="font-sport text-sm font-bold w-12 text-america-900 flex-shrink-0">${e.min}'</span>
+          <span class="font-sport text-sm font-bold w-12 text-america-900 flex-shrink-0">${minTxt(e.min)}</span>
           <div class="flex-grow text-sm space-y-1">
             <p><i class="fa-solid fa-arrow-up text-emerald-600 w-5"></i><span class="text-[11px] font-bold uppercase text-emerald-700 mr-1.5">Entrou</span><span class="font-semibold text-slate-800">${nomeJogador(e.entra, am)}</span></p>
             <p><i class="fa-solid fa-arrow-down text-red-500 w-5"></i><span class="text-[11px] font-bold uppercase text-red-600 mr-1.5">Saiu</span><span class="font-semibold text-slate-800">${nomeJogador(e.sai, am)}</span>${e.obs ? ` <span class="text-slate-500">(${e.obs})</span>` : ""}</p>
@@ -491,19 +507,19 @@ function marcadoresJogador(chave, time, eventos) {
     .filter((e) => e.time === time)
     .forEach((e) => {
       if ((e.tipo === "gol" || e.tipo === "penalti") && chaveJogador(e.jogador, am) === chave)
-        m.push(chip("fa-futbol", "text-america-700", `Gol aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-futbol", "text-america-700", `Gol aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.tipo === "gol-contra" && chaveJogador(e.jogador, am) === chave)
-        m.push(chip("fa-futbol", "text-red-500", `Gol contra aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-futbol", "text-red-500", `Gol contra aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.assistencia != null && chaveJogador(e.assistencia, am) === chave)
-        m.push(chip("fa-shoe-prints", "text-slate-500", `Assistência aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-shoe-prints", "text-slate-500", `Assistência aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.tipo === "amarelo" && chaveJogador(e.jogador, am) === chave)
-        m.push(chip("fa-square", "text-yellow-500", `Cartão amarelo aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-square", "text-yellow-500", `Cartão amarelo aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.tipo === "vermelho" && chaveJogador(e.jogador, am) === chave)
-        m.push(chip("fa-square", "text-red-600", `Cartão vermelho aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-square", "text-red-600", `Cartão vermelho aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.tipo === "sub" && chaveJogador(e.entra, am) === chave)
-        m.push(chip("fa-arrow-up", "text-emerald-600", `Entrou aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-arrow-up", "text-emerald-600", `Entrou aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
       if (e.tipo === "sub" && chaveJogador(e.sai, am) === chave)
-        m.push(chip("fa-arrow-down", "text-red-500", `Saiu aos ${e.min}'`, `${e.min}'`));
+        m.push(chip("fa-arrow-down", "text-red-500", `Saiu aos ${minTxt(e.min)}`, `${minTxt(e.min)}`));
     });
   return m.join(" ");
 }

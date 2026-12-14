@@ -260,6 +260,14 @@ const AMERICA_DATA = {
     },
   },
  
+  // ==================== PARTIDAS (REGISTRO DE JOGOS) ====================
+  // - Atletas do América são identificados pelo NÚMERO DA CAMISA (o nome vem do elenco).
+  // - Atletas do adversário são escritos como texto (nome).
+  // - Gols, assistências, cartões, minutos e jogos de cada atleta são calculados sozinhos.
+  //
+  // tipos de lance: "gol" | "penalti" | "gol-contra" | "penalti-perdido" | "amarelo" | "vermelho" | "sub"
+  // time do lance:  "america" | "adversario"
+  // minuto: 23  ou  "45+2"
   partidas: [
     // ---------- MODELO ----------
     // {
@@ -304,6 +312,29 @@ const AMERICA_DATA = {
     //   resumo: "Texto curto sobre o jogo.",   // opcional
     //   noticiaId: 3,                    // opcional: id de uma notícia com a cobertura completa
     // },
+
+    // Casabranquense — partida registrada (data, horário, local e minutos dos lances ainda a confirmar)
+    {
+      adversario: "Casabranquense",
+      adversarioEscudo: "img/adversarios/casabranquense.jpeg",
+      status: "finalizada",
+      // Sem golsAmerica/golsAdversario: o placar é somado dos lances abaixo (por enquanto só os gols do América).
+      escalacao: {
+        formacao: "4-3-3",
+        // Camisas: Tadeu 1, Lucas 3, Vinícius 2, Gustavo 13, Andry 4, Renan 5, Ryan 6, Vitorino(Vitor) 19, Dudu(Eduardo) 20, Juliano 22, Junior(Valdir Jr) 7
+        titulares: [1, 3, 2, 13, 4, 5, 6, 19, 20, 22, 7],
+        reservas: [8, 10, 9, 15],
+      },
+      eventos: [
+        // Sem "min" = minuto ainda não informado
+        { tipo: "gol", time: "america", jogador: 7, assistencia: 13 },   // Junior ← Gustavo
+        { tipo: "gol", time: "america", jogador: 22, assistencia: 13 },  // Juliano ← Gustavo
+        { tipo: "gol", time: "america", jogador: 22, assistencia: 20 },  // Juliano ← Eduardo
+        { tipo: "gol", time: "america", jogador: 20, assistencia: 15 },  // Dudu ← Victor
+        { tipo: "sub", time: "america", entra: 15, sai: 7 },             // Victor entra no lugar do Junior
+        { tipo: "sub", time: "america", entra: 10, sai: 4, obs: "Ryan recuou para a lateral direita" }, // Nei entra
+      ],
+    },
   ],
 
   noticias: [

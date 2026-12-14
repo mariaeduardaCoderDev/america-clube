@@ -318,7 +318,8 @@ const AMERICA_DATA = {
       adversario: "Casabranquense",
       adversarioEscudo: "img/adversarios/casabranquense.jpeg",
       status: "finalizada",
-      // Sem golsAmerica/golsAdversario: o placar é somado dos lances abaixo (por enquanto só os gols do América).
+      golsAmerica: 4,
+      golsAdversario: 4,
       escalacao: {
         formacao: "4-3-3",
         // Camisas: Tadeu 1, Lucas 3, Vinícius 2, Gustavo 13, Andry 4, Renan 5, Ryan 6, Vitorino(Vitor) 19, Dudu(Eduardo) 20, Juliano 22, Junior(Valdir Jr) 7

@@ -1118,7 +1118,7 @@
       + b(edOff ? "✏️ Mostrar botões de edição" : "🙈 Esconder botões de edição", "ADM.alternarEdicao()")
       + b("⚙ Painel completo", "ADM.fabFechar();ADM.abrirPainel()", "ed-sep");
   }
-  function fabToggle() {
+    function fabToggle() {
     const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
     if (!m || !btn) return;
     const estaAberto = !m.classList.contains("hidden") || btn.getAttribute("aria-expanded") === "true";
@@ -1128,13 +1128,18 @@
     }
     m.innerHTML = fabItens();
     m.classList.remove("hidden");
-    btn.setAttribute("aria-expanded", "true");
+    m.style.removeProperty("display");
+    fabSincronizarIcone(true);
   }
   function fabFechar() {
-    const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
-    if (m) m.classList.add("hidden");
-    if (btn) btn.setAttribute("aria-expanded", "false");
+    const m = $("ed-fab-menu");
+    if (m) {
+      m.classList.add("hidden");
+      m.style.display = "none";
+    }
+    fabSincronizarIcone(false);
   }
+
   function alternarEdicao() {
     edOff = !edOff;
     try { sessionStorage.setItem("america_ed_off", edOff ? "1" : "0"); } catch (e) {}

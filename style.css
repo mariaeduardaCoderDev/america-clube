@@ -152,3 +152,7 @@ body.ed-off .ed-add-btn {
   #adm-box { max-width: none !important; max-height: none !important; height: 100dvh; border-radius: 0 !important; display: flex; flex-direction: column; }
   #adm-box > div:nth-child(2) { flex: 1; overflow-y: auto; }
 }
+
+#ed-fab-menu.hidden {
+  display: none !important;
+}

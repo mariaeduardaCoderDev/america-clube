@@ -263,7 +263,7 @@ function cartaoPartida(p) {
         ${dir}
       </div>
       <div class="flex items-center justify-between px-5 py-3 border-t border-slate-100 text-xs">
-        <span class="text-slate-500 truncate"><i class="fa-solid fa-location-dot text-america-700 mr-1"></i>${p.local || "Campo Vila Carvalho"}</span>
+        <span class="text-slate-500 truncate"><i class="fa-solid fa-location-dot text-america-700 mr-1"></i>${p.local || "Local a definir"}</span>
         <span class="font-extrabold uppercase tracking-wider text-america-700 flex items-center gap-1.5 flex-shrink-0 ml-3">
           ${fin ? "Ver súmula" : "Detalhes"} <i class="fa-solid fa-arrow-right"></i>
         </span>

@@ -1,5 +1,4 @@
 // Uso (no seu computador, uma vez):
-//   DATABASE_URL="mysql://usuario:senha@host:4000/banco" node seed.js SENHA_DO_ADM SENHA_DO_TECNICO
 // Cria as tabelas, copia o conteúdo atual do data.js para o banco e cria os 2 usuários.
 const fs = require("fs"), mysql = require("mysql2/promise"), bcrypt = require("bcryptjs");
 (async () => {

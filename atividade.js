@@ -1,12 +1,12 @@
 // Registro de tudo que foi feito no painel (quem, quando, o quê) + base para "desfazer"
-const { db, permitidas, usuarioAtual } = require("./_util");
+const { db, permitidasDe, usuarioAtual } = require("./_util");
 
 module.exports = async (req, res) => {
   try {
     if (req.method !== "GET") return res.status(405).json({ erro: "Método não permitido" });
     const u = await usuarioAtual(req);
     if (!u) return res.status(401).json({ erro: "Faça login." });
-    const perm = permitidas(u.papel);
+    const perm = permitidasDe(u);
     const secao = req.query && req.query.secao ? String(req.query.secao) : null;
     if (secao && !perm.includes(secao)) return res.status(403).json({ erro: "Sem permissão para esta seção." });
 

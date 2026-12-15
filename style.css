@@ -132,6 +132,12 @@ body.ed-on [data-ed] { outline: 2px dashed rgba(16, 163, 91, 0.5); outline-offse
 body.ed-off .ed-bar { display: none; }
 body.ed-off [data-ed] { outline: 0; }
 
+/* Botões "+" diretos em cada seção (só aparecem logados e com edição ativa) */
+body:not(.ed-on) .ed-add-btn,
+body.ed-off .ed-add-btn {
+  display: none !important;
+}
+
 #ed-fab { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 90; }
 #ed-fab-btn { width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: #10a35b; color: #fff; font-size: 1.35rem; box-shadow: 0 10px 25px rgba(0, 61, 31, 0.45); display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.2s; }
 #ed-fab-btn[aria-expanded="true"] { transform: rotate(45deg); background: #003d1f; }

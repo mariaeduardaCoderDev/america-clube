@@ -53,6 +53,20 @@ function getAmericaCrestSVG(className = "w-full h-full") {
 // Marca cada item editável (o painel ADM usa isso para mostrar ✏️ / 🗑 em cima do card). Visitantes não veem nada.
 const edAttr = (secao, idx) => (idx >= 0 ? ` data-ed="${secao}:${idx}"` : "");
 
+// Botão "+" direto em cada seção (só aparece logado e quando a edição está visível)
+function btnMaisSecao(secao, rotulo = "+ Adicionar", prefill = null, extraClass = "") {
+  const argPrefill = prefill ? JSON.stringify(prefill).replace(/"/g, "&quot;") : "{}";
+  return `
+    <button type="button"
+      data-ed-add="${secao}"
+      onclick="event.stopPropagation(); ADM.novoSecao('${secao}', ${argPrefill})"
+      class="ed-add-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-display font-extrabold uppercase tracking-wider bg-america-700 hover:bg-america-800 text-white shadow-sm transition ${extraClass}">
+      <i class="fa-solid fa-plus"></i>
+      <span>${rotulo}</span>
+    </button>
+  `;
+}
+
 let currentState = {
   route: "inicio",
   modalidadeAtiva: "futebol",
@@ -383,10 +397,13 @@ function renderInicio() {
                                 <span class="text-xs font-bold uppercase tracking-[0.25em] text-america-700">Sala de Imprensa</span>
                                 <h2 class="font-display text-2xl sm:text-3xl font-black text-america-900 mt-1">Últimas Notícias do Clube</h2>
                             </div>
-                            <button onclick="navigateTo('noticias')" class="text-sm font-bold text-america-700 hover:text-america-900 flex items-center gap-1.5">
-                                <span>Acessar portal de notícias</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
+                            <div class="flex items-center gap-4">
+                                ${btnMaisSecao("noticias", "+ Notícia")}
+                                <button onclick="navigateTo('noticias')" class="text-sm font-bold text-america-700 hover:text-america-900 flex items-center gap-1.5">
+                                    <span>Acessar portal de notícias</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -472,9 +489,12 @@ function renderHistoria() {
                 <!-- Linha do Tempo Interativa -->
                 <section class="py-16 bg-gelo border-b border-slate-200">
                     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                        <div class="text-center mb-12">
-                            <span class="text-xs font-bold uppercase tracking-[0.25em] text-america-700">Linha do Tempo</span>
-                            <h2 class="font-display text-2xl sm:text-3xl font-black text-america-900 mt-1">Marcos da Nossa Trajetória</h2>
+                        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+                            <div class="text-center sm:text-left">
+                                <span class="text-xs font-bold uppercase tracking-[0.25em] text-america-700">Linha do Tempo</span>
+                                <h2 class="font-display text-2xl sm:text-3xl font-black text-america-900 mt-1">Marcos da Nossa Trajetória</h2>
+                            </div>
+                            ${btnMaisSecao("historia", "+ Novo marco")}
                         </div>
 
                         <div class="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-america-700/30">
@@ -580,7 +600,10 @@ function renderGestao() {
             <!-- Cabeçalho -->
             <section class="bg-america-900 text-white py-16 border-b border-america-700">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 class="font-display text-3xl sm:text-5xl font-black uppercase">Gestão & Diretoria</h1>
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                  <h1 class="font-display text-3xl sm:text-5xl font-black uppercase">Gestão & Diretoria</h1>
+                  ${btnMaisSecao("gestao", "+ Novo cargo")}
+                </div>
                 <p class="text-slate-300 max-w-3xl mt-4 text-base sm:text-lg">
                   O América Clube nasceu em 2026 e sua diretoria está sendo montada. Conheça quem lidera o projeto e quais áreas ainda procuram responsáveis.
                 </p>
@@ -737,9 +760,12 @@ function renderModalidades() {
                                 </div>
 
                                 <div class="lg:col-span-6 bg-gelo rounded-xl p-5 border border-slate-200">
-                                    <h3 class="font-display text-sm font-extrabold uppercase tracking-wider text-america-900 mb-3 flex items-center gap-2">
-                                        <i class="fa-solid fa-clipboard-user text-america-700"></i> Comissão Técnica & Departamento
-                                    </h3>
+                                    <div class="flex items-center justify-between gap-2 mb-3">
+                                        <h3 class="font-display text-sm font-extrabold uppercase tracking-wider text-america-900 flex items-center gap-2">
+                                            <i class="fa-solid fa-clipboard-user text-america-700"></i> Comissão Técnica & Departamento
+                                        </h3>
+                                        ${currentState.modalidadeAtiva === "futebol" ? btnMaisSecao("comissao", "+ Membro", null, "!py-1.5 !px-3") : ""}
+                                    </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         ${mod.comissao
                                           .map(
@@ -763,24 +789,34 @@ function renderModalidades() {
                             </div>
                         </div>
 
-                        <!-- Barra de Filtros do Elenco -->
+                        <!-- Barra de Filtros + Botão "+" Direto da Seção Elenco -->
                         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="text-xs font-bold uppercase text-slate-400 mr-1">Posição:</span>
                                 ${posicoes
                                   .map(
                                     (pos) => `
-                                    <button onclick="filterPosicao('${pos}')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${currentState.filtroPosicao === pos ? "bg-america-700 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">
-                                        ${pos}
-                                    </button>
+                                    <div class="inline-flex items-center rounded-lg overflow-hidden ${currentState.filtroPosicao === pos ? "bg-america-700 text-white" : "bg-slate-100 text-slate-600"}">
+                                        <button type="button" onclick="filterPosicao('${pos}')" class="px-3 py-1.5 text-xs font-bold transition hover:opacity-90">
+                                            ${pos}
+                                        </button>
+                                        ${
+                                          pos !== "Todos" && currentState.modalidadeAtiva === "futebol"
+                                            ? `<button type="button" data-ed-add="elenco" onclick="event.stopPropagation(); ADM.novoSecao('elenco', { pos: '${pos}' })" title="Adicionar ${pos}" aria-label="Adicionar ${pos}" class="ed-add-btn px-2 py-1.5 text-xs font-extrabold border-l ${currentState.filtroPosicao === pos ? "border-emerald-400/40 hover:bg-america-800" : "border-slate-200 hover:bg-slate-200"} transition">+</button>`
+                                            : ""
+                                        }
+                                    </div>
                                 `,
                                   )
                                   .join("")}
                             </div>
 
-                            <div class="relative w-full md:w-64">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" value="${currentState.buscaAtleta}" oninput="searchAtleta(this.value)" placeholder="Nome ou nº da camisa..." class="w-full pl-9 pr-4 py-2 text-sm bg-gelo border border-slate-200 rounded-xl focus:outline-none focus:border-america-700">
+                            <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+                                <div class="relative flex-grow md:w-60">
+                                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                    <input type="text" value="${currentState.buscaAtleta}" oninput="searchAtleta(this.value)" placeholder="Nome ou nº da camisa..." class="w-full pl-9 pr-4 py-2 text-sm bg-gelo border border-slate-200 rounded-xl focus:outline-none focus:border-america-700">
+                                </div>
+                                ${currentState.modalidadeAtiva === "futebol" ? btnMaisSecao("elenco", "+ Jogador", currentState.filtroPosicao !== "Todos" ? { pos: currentState.filtroPosicao } : null) : ""}
                             </div>
                         </div>
 
@@ -791,6 +827,7 @@ function renderModalidades() {
                             <div class="bg-white rounded-2xl p-12 text-center border border-slate-200">
                                 <i class="fa-solid fa-user-slash text-4xl text-slate-300 mb-3"></i>
                                 <p class="font-display font-bold text-america-900">Nenhum atleta encontrado com os filtros selecionados.</p>
+                                ${currentState.modalidadeAtiva === "futebol" ? `<div class="mt-4">${btnMaisSecao("elenco", "+ Adicionar jogador", currentState.filtroPosicao !== "Todos" ? { pos: currentState.filtroPosicao } : null)}</div>` : ""}
                             </div>
                         `
                             : `
@@ -889,6 +926,7 @@ function renderNoticias() {
                                 Comunicados oficiais, cobertura das partidas, bastidores e informações para jornalistas e veículos de comunicação.
                             </p>
                         </div>
+                        <div>${btnMaisSecao("noticias", "+ Nova notícia")}</div>
                     </div>
                 </section>
 

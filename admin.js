@@ -231,7 +231,7 @@
       img: (a) => a.foto, icone: "fa-user",
       busca: (a) => `${a.num} ${a.nome} ${a.pos}`,
       avisoExcluir: "As partidas que usam esse número de camisa vão mostrar só “#número”.",
-      novo: () => ({ nac: "Brasil", jogos: 0, minutos: "", bio: "", destaque: "" }),
+      novo: (prefill = {}) => ({ nac: "Brasil", jogos: 0, minutos: "", bio: "", destaque: "", pos: prefill.pos || "Atacante" }),
       form: (a) => `
         <div class="grid sm:grid-cols-[auto_1fr] gap-5">
           ${campoFoto("foto", a.foto, "Foto do jogador", { max: 520, icone: "fa-user", dica: "Pode ser foto do celular — é reduzida sozinha." })}
@@ -817,7 +817,7 @@
     if (!sessao || !SECOES[k].papeis.includes(sessao.papel)) return;
     ST.k = k; ST.idx = idx;
     const c = CFG[k];
-    const item = idx >= 0 ? clone(SECOES[k].get()[idx]) : c.novo();
+    const item = idx >= 0 ? clone(SECOES[k].get()[idx]) : c.novo(extra);
     modal(
       `<button onclick="ADM.cancelar()" class="${BS} !py-1.5" title="Voltar">←</button>` + titulo(idx >= 0 ? `Editar ${c.singular}` : c.novoRot, idx >= 0 ? esc(c.titulo(item)) : SECOES[k].rotulo) + btnFechar,
       c.form(item, extra),
@@ -1058,11 +1058,27 @@
   const ACOES_ROTA = { inicio: ["noticias", "partidas", "parceiros"], historia: ["historia"], gestao: ["gestao"], modalidades: ["elenco", "comissao"], partidas: ["partidas"], noticias: ["noticias"], negocios: ["parceiros"], contatos: ["parceiros"] };
 
   // Abertos a partir do site: ao salvar/cancelar a janela fecha e você volta para a página
-  function editar(k, idx) {
+  function editar(k, idx, prefill = {}) {
     if (!sessao || !SECOES[k] || !SECOES[k].papeis.includes(sessao.papel)) return;
-    ST.inline = true; abrirItem(k, idx);
+    ST.inline = true; abrirItem(k, idx, prefill);
   }
   const novo = (k) => editar(k, -1);
+
+  // Abre direto de uma seção sem abrir o menu flutuante
+  function novoSecao(k, prefill = {}) {
+    if (!SECOES[k]) return;
+    if (!sessao) {
+      abrirLogin();
+      return;
+    }
+    if (!SECOES[k].papeis.includes(sessao.papel)) {
+      showToast("Você não tem permissão para adicionar itens nesta seção.");
+      return;
+    }
+    fabFechar();
+    editar(k, -1, prefill || {});
+  }
+
   const apagar = (k, i) => excluir(k, i, true);
   const abrirConta = () => (sessao ? abrirPainel() : abrirLogin());
 
@@ -1091,7 +1107,7 @@
     if (f) return;
     f = document.createElement("div");
     f.id = "ed-fab";
-    f.innerHTML = `<div id="ed-fab-menu" class="hidden"></div><button id="ed-fab-btn" type="button" aria-expanded="false" aria-label="Adicionar ou editar" onclick="ADM.fabToggle()"><i class="fa-solid fa-plus"></i></button>`;
+    f.innerHTML = `<div id="ed-fab-menu" class="hidden"></div><button id="ed-fab-btn" type="button" aria-expanded="false" aria-label="Adicionar ou editar" onclick="event.stopPropagation();ADM.fabToggle()"><i class="fa-solid fa-plus"></i></button>`;
     document.body.appendChild(f);
   }
   function fabItens() {
@@ -1104,11 +1120,15 @@
   }
   function fabToggle() {
     const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
-    if (!m) return;
-    const abrir = m.classList.contains("hidden");
-    if (abrir) m.innerHTML = fabItens();
-    m.classList.toggle("hidden", !abrir);
-    btn.setAttribute("aria-expanded", String(abrir));
+    if (!m || !btn) return;
+    const estaAberto = !m.classList.contains("hidden") || btn.getAttribute("aria-expanded") === "true";
+    if (estaAberto) {
+      fabFechar();
+      return;
+    }
+    m.innerHTML = fabItens();
+    m.classList.remove("hidden");
+    btn.setAttribute("aria-expanded", "true");
   }
   function fabFechar() {
     const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
@@ -1167,7 +1187,7 @@
     fechar, login, sair, abrirPainel, abrirLista, abrirItem, cancelar, salvar, excluir, mover, filtrar,
     escolherFoto, removerFoto, fmt, guardarSel, inserirImagem, colar,
     abrirHistorico, restaurar, abrirSenha, salvarSenha, abrirSenhaTemporaria, salvarSenhaDefinitiva, abrirUsuarios, novoUsuario, criarUsuario, redefinirSenha, excluirUsuario,
-    abrirLogin, verSenha, abrirConta, editar, novo, apagar, abrirAtividade, desfazer, mudarPapel, abrirPosse, confirmarPosse,
+    abrirLogin, verSenha, abrirConta, editar, novo, novoSecao, apagar, abrirAtividade, desfazer, mudarPapel, abrirPosse, confirmarPosse,
     fabToggle, fabFechar, alternarEdicao,
     abaPt, statusPt, penPt, contarEsc, evAdd, evDel, evTxt, evSel, evTipo, evTime, usarPlacarLances,
   };

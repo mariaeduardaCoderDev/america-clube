@@ -55,7 +55,7 @@
       if (r.status === 401) { sessao = null; token = null; try { sessionStorage.removeItem("america_sessao"); } catch (e) {} return false; }
       if (!r.ok) return !!sessao;
       const d = await r.json();
-      sessao = { nome: d.nome, papel: d.papel, dono: !!d.dono, usuario: d.usuario };
+      sessao = { nome: d.nome, papel: d.papel, dono: !!d.dono, usuario: d.usuario, trocarSenha: !!d.trocarSenha };
       guardarSessao();
       return true;
     } catch (e) { return !!sessao; }
@@ -129,12 +129,12 @@
       const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: val("adm-user"), senha: $("adm-pass").value }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { err.textContent = d.erro || "Usuário ou senha incorretos."; volta(); return; }
-      token = d.token; sessao = { nome: d.nome, papel: d.papel, dono: false };
+      token = d.token; sessao = { nome: d.nome, papel: d.papel, dono: false, trocarSenha: !!d.trocarSenha };
       guardarSessao();
       await atualizarEu();
       if (!sessao) { err.textContent = "Não foi possível confirmar o acesso."; volta(); return; }
       fechar(); desenharConta();
-      showToast(`Bem-vindo, ${sessao.nome}! Use o + para adicionar e o lápis nos cards para editar.`);
+      if (sessao.trocarSenha) { abrirSenhaTemporaria(); } else { showToast(`Bem-vindo, ${sessao.nome}! Use o + para adicionar e o lápis nos cards para editar.`); }
     } catch (e) { err.textContent = "Servidor indisponível."; volta(); }
   }
   function sair() {
@@ -906,6 +906,30 @@
     showToast("Senha alterada."); abrirSenha("✅ Senha alterada com sucesso!");
   }
 
+  function abrirSenhaTemporaria(aviso) {
+    modal(
+      titulo("Defina sua senha definitiva", "Você entrou com uma senha temporária"),
+      `${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm">${aviso}</div>` : `<p class="text-sm text-slate-600 mb-3">Por segurança, informe a senha temporária atual e cadastre sua senha definitiva (mínimo de 6 caracteres).</p>`}
+      <div data-enter class="max-w-sm grid gap-3">
+        ${campo("Senha temporária atual", `<input id="sn-atual" type="password" autocomplete="current-password" class="${IN}">`)}
+        ${campo("Nova senha definitiva", `<input id="sn-nova" type="password" autocomplete="new-password" class="${IN}">`, "Mínimo de 6 caracteres")}
+        ${campo("Repita a nova senha definitiva", `<input id="sn-rep" type="password" autocomplete="new-password" class="${IN}">`)}
+      </div>`,
+      `<p id="adm-erro" class="text-red-600 text-sm mr-auto"></p><button id="adm-salvar" onclick="ADM.salvarSenhaDefinitiva()" class="${BP}">Salvar senha definitiva</button>`
+    );
+    setTimeout(() => $("sn-atual") && $("sn-atual").focus(), 50);
+  }
+  async function salvarSenhaDefinitiva() {
+    const nova = $("sn-nova").value;
+    if (nova.length < 6) return erroForm("A nova senha precisa ter pelo menos 6 caracteres.");
+    if (nova !== $("sn-rep").value) return erroForm("As senhas novas não são iguais.");
+    const d = await api("POST", "/api/senha", { atual: $("sn-atual").value, nova });
+    if (d.erro) return erroForm(d.erro);
+    if (sessao) { sessao.trocarSenha = false; guardarSessao(); }
+    fechar(); desenharConta();
+    showToast("Senha definitiva salva com sucesso!");
+  }
+
   // ---------- Atividade (quem fez o quê) + desfazer ----------
   const ACAO = {
     editar: ["fa-pen", "alterou"], restaurar: ["fa-rotate-left", "restaurou uma versão em"],
@@ -1126,7 +1150,7 @@
     ["app-content", "parceiros-faixa"].forEach((id) => { const el = $(id); if (el) new MutationObserver(agendar).observe(el, { childList: true }); });
     desenharConta();
   });
-  window.addEventListener("load", () => { if (token) atualizarEu().then(desenharConta); });
+  window.addEventListener("load", () => { if (token) atualizarEu().then(() => { desenharConta(); if (sessao && sessao.trocarSenha) abrirSenhaTemporaria(); }); });
   document.addEventListener("click", (e) => { if (!e.target.closest("#ed-fab")) fabFechar(); });
   // Enter envia os formulários simples (nova senha, novo usuário…), como no login
   document.addEventListener("keydown", (e) => {
@@ -1142,7 +1166,7 @@
   window.ADM = {
     fechar, login, sair, abrirPainel, abrirLista, abrirItem, cancelar, salvar, excluir, mover, filtrar,
     escolherFoto, removerFoto, fmt, guardarSel, inserirImagem, colar,
-    abrirHistorico, restaurar, abrirSenha, salvarSenha, abrirUsuarios, novoUsuario, criarUsuario, redefinirSenha, excluirUsuario,
+    abrirHistorico, restaurar, abrirSenha, salvarSenha, abrirSenhaTemporaria, salvarSenhaDefinitiva, abrirUsuarios, novoUsuario, criarUsuario, redefinirSenha, excluirUsuario,
     abrirLogin, verSenha, abrirConta, editar, novo, apagar, abrirAtividade, desfazer, mudarPapel, abrirPosse, confirmarPosse,
     fabToggle, fabFechar, alternarEdicao,
     abaPt, statusPt, penPt, contarEsc, evAdd, evDel, evTxt, evSel, evTipo, evTime, usarPlacarLances,

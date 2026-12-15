@@ -45,7 +45,7 @@ module.exports = async (req, res) => {
       return res.status(429).json({ erro: `Muitas tentativas erradas. Tente de novo em ${min} minuto${min > 1 ? "s" : ""}.` });
     }
 
-    const [rows] = await db().query("SELECT usuario, nome, papel, dono, senha_hash FROM usuarios WHERE usuario = ?", [nome]);
+    const [rows] = await db().query("SELECT usuario, nome, papel, dono, trocar_senha, senha_hash FROM usuarios WHERE usuario = ?", [nome]);
     const u = rows[0];
     const ok = await bcrypt.compare(String(senha || ""), u ? u.senha_hash : HASH_FALSO);
     if (!u || !ok) {
@@ -58,6 +58,12 @@ module.exports = async (req, res) => {
     await db().query("DELETE FROM login_tentativas WHERE chave = ?", [kU]);
     await db().query("DELETE FROM login_tentativas WHERE bloqueado_ate < ? AND janela_ini < ?", [Date.now(), Date.now() - 24 * 3600e3]); // limpeza
     await registrar({ user: u.usuario, papel: u.papel, dono: !!Number(u.dono) }, "login", null, `Entrou (IP ${ip})`);
-    res.json({ token: assinar({ user: u.usuario, nome: u.nome, papel: u.papel }), nome: u.nome, papel: u.papel, dono: !!Number(u.dono) });
+    res.json({
+      token: assinar({ user: u.usuario, nome: u.nome, papel: u.papel }),
+      nome: u.nome,
+      papel: u.papel,
+      dono: !!Number(u.dono),
+      trocarSenha: !!Number(u.trocar_senha),
+    });
   } catch (e) { console.error(e); res.status(500).json({ erro: "Erro no servidor." }); }
 };

@@ -1118,7 +1118,17 @@
       + b(edOff ? "✏️ Mostrar botões de edição" : "🙈 Esconder botões de edição", "ADM.alternarEdicao()")
       + b("⚙ Painel completo", "ADM.fabFechar();ADM.abrirPainel()", "ed-sep");
   }
-    function fabToggle() {
+  function fabSincronizarIcone(aberto) {
+    const btn = $("ed-fab-btn");
+    if (!btn) return;
+    btn.setAttribute("aria-expanded", aberto ? "true" : "false");
+    const ic = btn.querySelector("i");
+    if (ic) {
+      ic.classList.toggle("fa-plus", !aberto);
+      ic.classList.toggle("fa-xmark", aberto);
+    }
+  }
+  function fabToggle() {
     const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
     if (!m || !btn) return;
     const estaAberto = !m.classList.contains("hidden") || btn.getAttribute("aria-expanded") === "true";

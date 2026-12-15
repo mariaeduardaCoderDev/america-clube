@@ -2,7 +2,8 @@
 <html lang="pt-BR" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#003D1F" />
     <title>América Clube | Portal Oficial</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -49,7 +50,7 @@
         },
       };
     </script>
-        <link rel="stylesheet" href="style.css?v=2" />
+        <link rel="stylesheet" href="style.css?v=3" />
 
   </head>
   <body
@@ -174,24 +175,34 @@
             </button>
           </nav>
 
-          <!-- Botão hambúrguer (tablet e celular) -->
+          <!-- Conta (entrar / meu painel) + botão hambúrguer (agora em todas as telas) -->
+          <div class="flex items-center gap-2">
+          <button
+            id="conta-btn"
+            onclick="ADM.abrirConta()"
+            class="flex items-center gap-2 h-11 px-3 rounded-xl border border-america-700 bg-america-800/60 hover:bg-america-700 transition text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            aria-label="Entrar"
+          >
+            <i class="fa-solid fa-lock"></i><span class="hidden sm:inline">Entrar</span>
+          </button>
           <button
             id="menu-toggle"
             onclick="toggleMobileMenu()"
-            class="xl:hidden flex items-center justify-center w-11 h-11 rounded-xl border border-america-700 bg-america-800/60 hover:bg-america-700 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+            class="flex items-center justify-center w-11 h-11 rounded-xl border border-america-700 bg-america-800/60 hover:bg-america-700 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
             aria-label="Abrir menu"
             aria-expanded="false"
             aria-controls="mobile-menu"
           >
             <i id="menu-toggle-icon" class="fa-solid fa-bars text-lg"></i>
           </button>
+          </div>
         </div>
       </div>
 
       <!-- Menu Dropdown Mobile -->
       <div
         id="mobile-menu"
-        class="hidden xl:hidden bg-america-950 border-t border-america-800 px-4 pt-3 pb-6 space-y-1.5 max-h-[calc(100vh-5rem)] overflow-y-auto"
+        class="hidden menu-drawer bg-america-950 border-t border-america-800 px-4 pt-3 pb-6 space-y-1.5 overflow-y-auto"
       >
         <button
           onclick="navigateTo('inicio')"
@@ -257,6 +268,7 @@
           <i class="fa-solid fa-envelope w-5 text-center text-emerald-400"></i>
           <span>Contatos & Ouvidoria</span>
         </button>
+        <div id="menu-conta" class="pt-3 mt-2 border-t border-america-800 space-y-1.5"></div>
         <div class="flex items-center justify-center gap-5 pt-4 mt-2 border-t border-america-800 text-slate-300">
           <a
             href="https://www.instagram.com/americaclubemcc?cnvx=MThmOWxnNXdzeWZU"
@@ -292,87 +304,7 @@
           </h3>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div
-            class="md:col-span-3 max-w-lg mx-auto w-full bg-america-900 text-white rounded-2xl p-6 flex flex-col items-center justify-center shadow-md border border-america-700"
-          >
-            <span
-              class="text-[10px] font-bold uppercase tracking-[0.3em] text-emerald-400 mb-2"
-              >Patrocinador Master</span
-            >
-            <div class="flex items-center gap-3">
-            
-              <span
-                class="font-display font-black text-2xl sm:text-3xl tracking-tight"
-                > COTA MASTER <span class="text-emerald-400">DISPONÍVEL</span></span
-              >
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div
-            class="bg-gelo border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-1.5 hover:border-america-700 transition"
-          >
-            <span
-              class="text-[10px] font-bold uppercase tracking-widest text-slate-400"
-              >Material Esportivo</span
-            >
-            <div class="flex items-center gap-2 text-america-900">
-              <span class="font-sport font-bold text-xl tracking-wider"
-                >COTA DISPONÍVEL</span
-              >
-            </div>
-          </div>
-          <a
-            href="https://www.instagram.com/pesqueiro_escama_de_prata?dmpr=a3NkbHEwNWZzZmRp"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Abrir o Instagram do Pesqueiro Escama de Prata"
-            class="bg-gelo border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-2 hover:border-america-700 transition"
-          >
-            <span
-              class="text-[10px] font-bold uppercase tracking-widest text-slate-400"
-              >Parceiro Oficial</span
-            >
-            <img
-              src="img/patrocinadores/escamaprata.jpeg"
-              alt="Pesqueiro Escama de Prata"
-              class="h-20 w-auto max-w-full object-contain rounded-lg"
-              loading="lazy"
-            />
-            <span
-              class="font-display font-extrabold text-sm text-america-900 text-center"
-              >Pesqueiro Escama de Prata</span
-            >
-          </a>
-          <div
-            class="bg-gelo border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-1.5 hover:border-america-700 transition"
-          >
-            <span
-              class="text-[10px] font-bold uppercase tracking-widest text-slate-400"
-              >Patrocinador Ouro</span
-            >
-            <div class="flex items-center gap-2 text-america-900">
-              <span class="font-display font-extrabold text-base"
-                >COTA DISPONÍVEL</span
-              >
-            </div>
-          </div>
-          <div
-            class="bg-gelo border border-slate-200 rounded-xl p-5 flex flex-col items-center justify-center gap-1.5 hover:border-america-700 transition"
-          >
-            <span
-              class="text-[10px] font-bold uppercase tracking-widest text-slate-400"
-              >Transporte Oficial</span
-            >
-            <div class="flex items-center gap-2 text-america-900">
-              <span class="font-display font-extrabold text-base"
-                >COTA DISPONÍVEL</span
-              >
-            </div>
-          </div>
-        </div>
+        <div id="parceiros-faixa"></div>
       </div>
     </section>
 
@@ -542,13 +474,14 @@
     <!-- ==================== NOTIFICAÇÃO TOAST ==================== -->
     <div
       id="toast-container"
-      class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"
+      class="fixed bottom-24 right-4 z-[120] flex flex-col gap-2 pointer-events-none"
     ></div>
 
-    <script src="data.js?v=3"></script>
-    <script src="partidas.js?v=2"></script>
-    <script src="admin.js?v=2"></script>
-    <script src="app.js?v=3"></script>
+    <script src="data.js?v=4"></script>
+    <script src="parceiros.js?v=2"></script>
+    <script src="partidas.js?v=3"></script>
+    <script src="admin.js?v=4"></script>
+    <script src="app.js?v=4"></script>
 
   </body>
 </html>

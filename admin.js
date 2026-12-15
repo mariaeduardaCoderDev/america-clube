@@ -6,7 +6,9 @@
   const SECOES = {
     partidas: { rotulo: "Partidas", desc: "Jogos, placar, escalação e lances", icone: "fa-futbol", papeis: ["adm", "tecnico"], get: () => AMERICA_DATA.partidas, set: (v) => (AMERICA_DATA.partidas = v) },
     elenco: { rotulo: "Elenco", desc: "Jogadores, fotos e posições", icone: "fa-shirt", papeis: ["adm", "tecnico"], get: () => AMERICA_DATA.modalidades.futebol.atletas, set: (v) => (AMERICA_DATA.modalidades.futebol.atletas = v) },
+    comissao: { rotulo: "Comissão técnica", desc: "Técnico, auxiliares e departamento", icone: "fa-clipboard-user", papeis: ["adm", "tecnico"], get: () => AMERICA_DATA.modalidades.futebol.comissao, set: (v) => (AMERICA_DATA.modalidades.futebol.comissao = v) },
     noticias: { rotulo: "Notícias", desc: "Publicar e editar notícias", icone: "fa-newspaper", papeis: ["adm"], get: () => AMERICA_DATA.noticias, set: (v) => (AMERICA_DATA.noticias = v) },
+    parceiros: { rotulo: "Parceiros e patrocinadores", desc: "Faixa de patrocinadores do site", icone: "fa-handshake", papeis: ["adm"], get: () => AMERICA_DATA.parceiros || (AMERICA_DATA.parceiros = []), set: (v) => (AMERICA_DATA.parceiros = v) },
     gestao: { rotulo: "Gestão", desc: "Diretoria e cargos", icone: "fa-landmark", papeis: ["adm"], get: () => AMERICA_DATA.gestao, set: (v) => (AMERICA_DATA.gestao = v) },
     historia: { rotulo: "História", desc: "Linha do tempo do clube", icone: "fa-clock-rotate-left", papeis: ["adm"], get: () => AMERICA_DATA.historia, set: (v) => (AMERICA_DATA.historia = v) },
   };
@@ -27,7 +29,7 @@
     return i < 0 ? "" : `${m[3]}-${String(i + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   };
   const hojeIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const rerender = () => navigateTo(currentState.route, currentState.route === "modalidades" ? currentState.modalidadeAtiva : null, "inicial");
+  const rerender = () => { navigateTo(currentState.route, currentState.route === "modalidades" ? currentState.modalidadeAtiva : null, "inicial"); if (window.desenharParceiros) window.desenharParceiros(); };
 
   // Classes visuais
   const IN = "w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-america-500";
@@ -39,8 +41,25 @@
   const input = (id, valor, extra = "") => `<input id="${id}" value="${esc(valor)}" class="${IN}" ${extra} />`;
 
   // ---------- Sessão ----------
-  let sessao = null, token = null;
+  let sessao = null, token = null, edOff = false;
   try { const x = JSON.parse(sessionStorage.getItem("america_sessao") || "null"); if (x) { sessao = x.sessao; token = x.token; } } catch (e) {}
+  try { edOff = sessionStorage.getItem("america_ed_off") === "1"; } catch (e) {}
+  const guardarSessao = () => { try { sessionStorage.setItem("america_sessao", JSON.stringify({ sessao, token })); } catch (e) {} };
+  const ehDono = () => !!(sessao && sessao.dono);
+  const rotuloPapel = (p) => (p === "dono" ? "👑 Dono" : p === "adm" ? "ADM" : "Técnico");
+  // Pergunta ao servidor quem eu sou (conferido no banco: se foi excluído ou rebaixado, perde o acesso na hora)
+  async function atualizarEu() {
+    if (!token) return false;
+    try {
+      const r = await fetch("/api/eu", { headers: { Authorization: "Bearer " + token } });
+      if (r.status === 401) { sessao = null; token = null; try { sessionStorage.removeItem("america_sessao"); } catch (e) {} return false; }
+      if (!r.ok) return !!sessao;
+      const d = await r.json();
+      sessao = { nome: d.nome, papel: d.papel, dono: !!d.dono, usuario: d.usuario };
+      guardarSessao();
+      return true;
+    } catch (e) { return !!sessao; }
+  }
 
   // Carrega os dados do banco (se a API falhar, o site continua com o data.js)
   window.addEventListener("load", () => {
@@ -74,35 +93,55 @@
         <div class="p-4 sm:p-5">${corpo}</div>
         ${rodape ? `<div class="sticky bottom-0 z-10 bg-white border-t px-4 sm:px-5 py-3 flex items-center gap-2 flex-wrap">${rodape}</div>` : ""}
       </div>`;
-    $("adm-box").scrollTop = 0;
+    { const bx = $("adm-box"); bx.scrollTop = 0; if (bx.children[1]) bx.children[1].scrollTop = 0; }
   }
   function fechar() { const m = $("adm-modal"); if (m) m.remove(); }
   const titulo = (t, sub = "") => `<div class="min-w-0"><h2 class="text-lg font-bold leading-tight truncate">${t}</h2>${sub ? `<p class="text-xs text-slate-500 truncate">${sub}</p>` : ""}</div>`;
   const btnFechar = `<button onclick="ADM.fechar()" class="ml-auto text-slate-400 hover:text-slate-700 text-xl px-2" title="Fechar">✕</button>`;
   const erroForm = (msg) => { const e = $("adm-erro"); if (e) { e.textContent = msg; e.scrollIntoView({ block: "nearest" }); } };
 
-  // ---------- Login ----------
+  // ---------- Login (Enter em qualquer campo entra) ----------
   function abrirLogin() {
     modal(titulo("Acesso restrito", "Só para ADM e comissão técnica") + btnFechar, `
-      <p class="text-sm text-slate-500 mb-4">Torcedores não precisam entrar.</p>
-      <input id="adm-user" placeholder="Usuário" autocomplete="username" class="${IN} mb-2" />
-      <input id="adm-pass" type="password" placeholder="Senha" autocomplete="current-password" class="${IN} mb-2" onkeydown="if(event.key==='Enter')ADM.login()" />
-      <p id="adm-erro" class="text-red-600 text-sm"></p>`,
-      `<button onclick="ADM.fechar()" class="${BS} ml-auto">Cancelar</button><button onclick="ADM.login()" class="${BP}">Entrar</button>`);
+      <form id="adm-form" onsubmit="event.preventDefault();ADM.login()" class="max-w-sm mx-auto py-2" novalidate>
+        <p class="text-sm text-slate-500 mb-4">Torcedores não precisam entrar.</p>
+        ${campo("Usuário", `<input id="adm-user" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" class="${IN}" />`, "", "mb-3")}
+        ${campo("Senha", `<span class="relative block"><input id="adm-pass" type="password" autocomplete="current-password" enterkeyhint="go" class="${IN} pr-12" /><button type="button" onclick="ADM.verSenha()" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-1 text-slate-400 hover:text-slate-700" aria-label="Mostrar ou esconder a senha"><i id="adm-olho" class="fa-regular fa-eye"></i></button></span>`, "", "mb-2")}
+        <p id="adm-erro" class="text-red-600 text-sm min-h-[1.25rem]" role="alert"></p>
+        <button type="submit" id="adm-entrar" class="${BP} w-full !py-3 mt-1">Entrar</button>
+        <button type="button" onclick="ADM.fechar()" class="${BS} w-full mt-2">Cancelar</button>
+      </form>`, "");
     setTimeout(() => $("adm-user") && $("adm-user").focus(), 50);
   }
+  function verSenha() {
+    const i = $("adm-pass"), o = $("adm-olho");
+    if (!i) return;
+    const mostrar = i.type === "password";
+    i.type = mostrar ? "text" : "password";
+    if (o) o.className = mostrar ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
+  }
   async function login() {
-    const err = $("adm-erro");
+    const err = $("adm-erro"), btn = $("adm-entrar");
+    const volta = () => { if (btn) { btn.disabled = false; btn.textContent = "Entrar"; } };
+    if (!val("adm-user") || !$("adm-pass").value) { err.textContent = "Digite o usuário e a senha."; return; }
+    btn.disabled = true; btn.textContent = "Entrando…"; err.textContent = "";
     try {
       const r = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: val("adm-user"), senha: $("adm-pass").value }) });
-      const d = await r.json();
-      if (!r.ok) { err.textContent = d.erro || "Erro ao entrar."; return; }
-      token = d.token; sessao = { nome: d.nome, papel: d.papel };
-      sessionStorage.setItem("america_sessao", JSON.stringify({ sessao, token }));
-      fechar(); desenharBotao(); abrirPainel();
-    } catch (e) { err.textContent = "Servidor indisponível."; }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { err.textContent = d.erro || "Usuário ou senha incorretos."; volta(); return; }
+      token = d.token; sessao = { nome: d.nome, papel: d.papel, dono: false };
+      guardarSessao();
+      await atualizarEu();
+      if (!sessao) { err.textContent = "Não foi possível confirmar o acesso."; volta(); return; }
+      fechar(); desenharConta();
+      showToast(`Bem-vindo, ${sessao.nome}! Use o + para adicionar e o lápis nos cards para editar.`);
+    } catch (e) { err.textContent = "Servidor indisponível."; volta(); }
   }
-  function sair() { sessao = null; token = null; sessionStorage.removeItem("america_sessao"); fechar(); desenharBotao(); }
+  function sair() {
+    sessao = null; token = null;
+    try { sessionStorage.removeItem("america_sessao"); } catch (e) {}
+    fechar(); desenharConta();
+  }
 
   // ---------- Foto: escolhe, reduz e guarda dentro do banco ----------
   const FOTOS = {};
@@ -304,7 +343,7 @@
                 .map(([c, t, i]) => `<button type="button" title="${t}" onclick="ADM.fmt('${c}')" class="px-2.5 py-1.5 rounded border bg-white hover:bg-green-50 text-xs font-semibold"><i class="fa-solid ${i}"></i> <span class="hidden sm:inline">${t}</span></button>`).join("")}
               <label title="Inserir imagem no texto" class="px-2.5 py-1.5 rounded border bg-white hover:bg-green-50 text-xs font-semibold cursor-pointer" onmousedown="ADM.guardarSel()"><i class="fa-solid fa-image"></i> <span class="hidden sm:inline">Imagem</span><input type="file" accept="image/*" class="hidden" onchange="ADM.inserirImagem(this)"></label>
             </div>
-            <div id="ed-corpo" contenteditable="true" class="ed-rico min-h-[260px] max-h-[50vh] overflow-y-auto p-3 text-sm leading-relaxed outline-none" onpaste="ADM.colar(event)">${n.conteudo || ""}</div>
+            <div id="ed-corpo" contenteditable="true" style="min-height:260px;max-height:50vh" class="ed-rico min-h-[260px] max-h-[50vh] overflow-y-auto p-3 text-sm leading-relaxed outline-none" onpaste="ADM.colar(event)">${n.conteudo || ""}</div>
           </div>
           <p class="text-[11px] text-slate-400 mt-1">Dica: use “Título” para separar partes da notícia. Texto colado de outros sites perde a formatação de propósito.</p>
         </div>`,
@@ -320,6 +359,63 @@
         if (!o.imagem) delete o.imagem;
         return o;
       },
+    },
+  };
+
+  // ---------------- COMISSÃO TÉCNICA ----------------
+  CFG.comissao = {
+    singular: "membro", novoRot: "Novo membro", inicio: false, ordenavel: true,
+    titulo: (c) => c.cargo || "(sem cargo)",
+    sub: (c) => (c.ativo === false ? "Vaga disponível" : [c.nome, c.cert].filter(Boolean).join(" · ")),
+    img: (c) => c.foto, icone: "fa-user",
+    busca: (c) => `${c.cargo} ${c.nome}`,
+    novo: () => ({ ativo: true, cert: "" }),
+    form: (c) => `
+      <div class="grid sm:grid-cols-[auto_1fr] gap-5">
+        ${campoFoto("foto", c.foto, "Foto", { max: 520, icone: "fa-user" })}
+        <div class="grid gap-3 content-start">
+          ${campo("Cargo *", `${input("c-cargo", c.cargo || "", 'list="dl-cargo"')}<datalist id="dl-cargo">${["Técnico", "Auxiliar Técnico", "Preparador Físico", "Preparador de Goleiros", "Executivo de Futebol", "Fisioterapeuta", "Médico", "Massagista", "Roupeiro", "Analista de Desempenho"].map((x) => `<option value="${x}">`).join("")}</datalist>`)}
+          <label class="flex items-center gap-2 text-sm"><input id="c-ativo" type="checkbox" ${c.ativo !== false ? "checked" : ""} class="w-4 h-4" /> Cargo preenchido <span class="text-xs text-slate-400">(desmarque para mostrar “vaga disponível”)</span></label>
+          ${campo("Nome", input("c-nome", c.ativo === false && /vaga/i.test(c.nome || "") ? "" : c.nome || ""))}
+          ${campo("Formação / licença (opcional)", input("c-cert", c.cert || ""), "Ex.: Licença C CBF, CREF 12345")}
+        </div>
+      </div>`,
+    ler: (orig) => {
+      if (!val("c-cargo")) throw new Error("Informe o cargo.");
+      const ativo = $("c-ativo").checked;
+      if (ativo && !val("c-nome")) throw new Error("Informe o nome (ou desmarque “Cargo preenchido”).");
+      return { ...orig, cargo: val("c-cargo"), ativo, nome: val("c-nome") || "Vaga disponível", cert: val("c-cert"), foto: FOTOS.foto.valor };
+    },
+  };
+
+  // ---------------- PARCEIROS / PATROCINADORES ----------------
+  CFG.parceiros = {
+    singular: "parceiro", novoRot: "Novo parceiro", inicio: false, ordenavel: true,
+    titulo: (p) => (p.ativo && p.nome ? p.nome : "Cota disponível"),
+    sub: (p) => [p.categoria, p.master ? "faixa grande" : ""].filter(Boolean).join(" · "),
+    img: (p) => p.logo, icone: "fa-handshake", contain: true,
+    busca: (p) => `${p.nome} ${p.categoria}`,
+    novo: () => ({ ativo: true, categoria: "Parceiro Oficial" }),
+    form: (p) => `
+      <div class="grid sm:grid-cols-[auto_1fr] gap-5">
+        ${campoFoto("logo", p.logo, "Logo", { max: 500, png: true, contain: true, icone: "fa-handshake", dica: "PNG com fundo transparente fica melhor." })}
+        <div class="grid gap-3 content-start">
+          ${campo("Categoria *", `${input("p-cat", p.categoria || "", 'list="dl-pcat"')}<datalist id="dl-pcat">${["Patrocinador Master", "Patrocinador Ouro", "Patrocinador Prata", "Parceiro Oficial", "Material Esportivo", "Transporte Oficial", "Apoiador"].map((x) => `<option value="${x}">`).join("")}</datalist>`)}
+          <label class="flex items-center gap-2 text-sm"><input id="p-ativo" type="checkbox" ${p.ativo ? "checked" : ""} class="w-4 h-4" /> Parceria fechada <span class="text-xs text-slate-400">(desmarque para mostrar “cota disponível”)</span></label>
+          <label class="flex items-center gap-2 text-sm"><input id="p-master" type="checkbox" ${p.master ? "checked" : ""} class="w-4 h-4" /> Destaque em faixa grande (master)</label>
+          ${campo("Nome da empresa", input("p-nome", p.nome || ""))}
+          ${campo("Link (site ou Instagram)", input("p-link", p.link || "", 'placeholder="https://…"'))}
+        </div>
+      </div>`,
+    ler: (orig) => {
+      if (!val("p-cat")) throw new Error("Informe a categoria.");
+      const ativo = $("p-ativo").checked;
+      if (ativo && !val("p-nome")) throw new Error("Informe o nome da empresa (ou desmarque “Parceria fechada”).");
+      let link = val("p-link");
+      if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+      const o = { ...orig, categoria: val("p-cat"), ativo, nome: val("p-nome"), link, logo: FOTOS.logo.valor };
+      if ($("p-master").checked) o.master = true; else delete o.master;
+      return o;
     },
   };
 
@@ -669,16 +765,21 @@
 
   function abrirPainel() {
     if (!sessao) return abrirLogin();
+    ST.inline = false;
     const itens = permitidas();
     const rapidas = [["partidas", "Nova partida", "fa-futbol"], ["elenco", "Novo jogador", "fa-user-plus"], ["noticias", "Nova notícia", "fa-pen-to-square"]].filter(([k]) => itens.includes(k));
+    const sub = ehDono() ? "👑 Dono do site — controle total" : sessao.papel === "adm" ? "Administrador — edita o site e gerencia a comissão técnica" : "Comissão técnica — elenco, partidas e comissão";
     modal(
-      titulo(`Olá, ${esc(sessao.nome)}`, sessao.papel === "adm" ? "Administrador — pode editar tudo" : "Comissão técnica — elenco e partidas") + `<button onclick="ADM.sair()" class="ml-auto text-sm underline text-red-600">Sair</button><button onclick="ADM.fechar()" class="text-slate-400 hover:text-slate-700 text-xl px-2">✕</button>`,
-      `<p class="text-xs font-bold uppercase text-slate-400 mb-2">Ações rápidas</p>
+      titulo(`Olá, ${esc(sessao.nome)}`, sub) + `<button onclick="ADM.sair()" class="ml-auto text-sm underline text-red-600">Sair</button><button onclick="ADM.fechar()" class="text-slate-400 hover:text-slate-700 text-xl px-2">✕</button>`,
+      `<div class="mb-5 px-3 py-2.5 rounded-lg bg-america-100/70 border border-america-600/20 text-sm text-america-900"><i class="fa-solid fa-circle-info mr-1"></i> Com o login feito, os botões <b>＋</b> e <b>✏️</b> aparecem direto nas páginas do site. Este painel é a visão completa.</div>
+       <p class="text-xs font-bold uppercase text-slate-400 mb-2">Ações rápidas</p>
        <div class="flex flex-wrap gap-2 mb-6">${rapidas.map(([k, t, i]) => `<button onclick="ADM.abrirItem('${k}',-1)" class="${BP}"><i class="fa-solid ${i} mr-1"></i> ${t}</button>`).join("")}</div>
        <p class="text-xs font-bold uppercase text-slate-400 mb-2">Gerenciar</p>
        <div class="grid sm:grid-cols-2 gap-3">${itens.map((k) => `<button onclick="ADM.abrirLista('${k}')" class="text-left border rounded-xl p-4 hover:bg-america-100/60 hover:border-america-600 flex items-center gap-3">
-          <span class="w-11 h-11 rounded-lg bg-america-700 text-white flex items-center justify-center"><i class="fa-solid ${SECOES[k].icone}"></i></span>
-          <span><b class="block">${SECOES[k].rotulo}</b><span class="text-xs text-slate-500">${SECOES[k].desc} · ${SECOES[k].get().length} cadastrado(s)</span></span></button>`).join("")}</div>`,
+          <span class="w-11 h-11 rounded-lg bg-america-700 text-white flex items-center justify-center shrink-0"><i class="fa-solid ${SECOES[k].icone}"></i></span>
+          <span class="min-w-0"><b class="block">${SECOES[k].rotulo}</b><span class="text-xs text-slate-500">${SECOES[k].desc} · ${SECOES[k].get().length} cadastrado(s)</span></span></button>`).join("")}</div>
+       <p class="text-xs font-bold uppercase text-slate-400 mt-6 mb-2">Segurança e conta</p>
+       <div class="flex flex-wrap gap-2"><button onclick="ADM.abrirAtividade()" class="${BS}">🕘 Atividade e desfazer</button><button onclick="ADM.abrirSenha()" class="${BS}">🔑 Trocar minha senha</button>${sessao.papel === "adm" ? `<button onclick="ADM.abrirUsuarios()" class="${BS}">👥 Usuários e senhas</button>` : ""}</div>`,
       "");
   }
 
@@ -696,12 +797,12 @@
 
   function abrirLista(k, aviso) {
     if (!sessao || !SECOES[k].papeis.includes(sessao.papel)) return;
-    ST.k = k;
+    ST.k = k; ST.inline = false;
     const c = CFG[k], lista = SECOES[k].get();
     const ordem = lista.map((_, i) => i);
     if (c.ordenar) ordem.sort(c.ordenar(lista));
     modal(
-      `<button onclick="ADM.abrirPainel()" class="${BS} !py-1.5" title="Voltar">←</button>` + titulo(SECOES[k].rotulo, `${lista.length} cadastrado(s)`) + `<button onclick="ADM.abrirItem('${k}',-1)" class="${BP} ml-auto">＋ ${c.novoRot}</button>` + `<button onclick="ADM.fechar()" class="text-slate-400 hover:text-slate-700 text-xl px-2">✕</button>`,
+      `<button onclick="ADM.abrirPainel()" class="${BS} !py-1.5" title="Voltar">←</button>` + titulo(SECOES[k].rotulo, `${lista.length} cadastrado(s)`) + `<button onclick="ADM.abrirHistorico('${k}')" class="${BS} ml-auto !py-1.5" title="Versões anteriores">🕘 <span class="hidden sm:inline">Histórico</span></button><button onclick="ADM.abrirItem('${k}',-1)" class="${BP}">＋ ${c.novoRot}</button>` + `<button onclick="ADM.fechar()" class="text-slate-400 hover:text-slate-700 text-xl px-2">✕</button>`,
       `${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">${aviso}</div>` : ""}
        ${lista.length > 5 ? `<input id="adm-busca" oninput="ADM.filtrar()" placeholder="🔍 Buscar…" class="${IN} mb-3">` : ""}
        <div id="adm-lista" class="space-y-2">${ordem.map((i, pos) => cartao(k, lista[i], i, pos, ordem.length)).join("") || `<div class="text-center text-slate-500 py-10 border border-dashed rounded-xl">Nada cadastrado ainda.<br><button onclick="ADM.abrirItem('${k}',-1)" class="${BP} mt-3">＋ ${c.novoRot}</button></div>`}</div>`,
@@ -723,7 +824,7 @@
       `<p id="adm-erro" class="text-red-600 text-sm mr-auto"></p><button onclick="ADM.cancelar()" class="${BS}">Cancelar</button><button id="adm-salvar" onclick="ADM.salvar()" class="${BP}">💾 Salvar</button>`);
     if (c.depois) c.depois(item);
   }
-  function cancelar() { abrirLista(ST.k); }
+  function cancelar() { if (ST.inline) fechar(); else abrirLista(ST.k); }
 
   async function salvar() {
     const { k, idx } = ST, c = CFG[k];
@@ -735,15 +836,17 @@
     const b = $("adm-salvar"); b.disabled = true; b.textContent = "Salvando…";
     const er = await gravar(k, lista);
     if (er) { if ($("adm-salvar")) { b.disabled = false; b.textContent = "💾 Salvar"; erroForm(er); } return; }
-    showToast("Salvo no banco de dados.");
+    showToast("Salvo! Já está no ar.");
+    if (ST.inline) { fechar(); return; }
     abrirLista(k, `✅ ${idx >= 0 ? "Alterações salvas" : "Adicionado com sucesso"}!`);
   }
 
-  async function excluir(k, i) {
+  async function excluir(k, i, doSite) {
     const c = CFG[k], lista = clone(SECOES[k].get());
-    if (!confirm(`Excluir “${c.titulo(lista[i])}”?\n${c.avisoExcluir ? c.avisoExcluir + "\n" : ""}Isso não pode ser desfeito.`)) return;
+    if (!confirm(`Excluir “${c.titulo(lista[i])}”?\n${c.avisoExcluir ? c.avisoExcluir + "\n" : ""}Dá para desfazer depois em Atividade.`)) return;
     lista.splice(i, 1);
     const er = await gravar(k, lista);
+    if (doSite) { showToast(er || "Excluído. Dá para desfazer em Atividade."); return; }
     abrirLista(k, er ? `<span class="text-red-700">${esc(er)}</span>` : "🗑 Excluído.");
   }
   async function mover(k, i, d) {
@@ -754,24 +857,294 @@
     abrirLista(k, er ? `<span class="text-red-700">${esc(er)}</span>` : "");
   }
 
-  // ---------- Botão flutuante ----------
-  function desenharBotao() {
-    let b = $("adm-botao");
-    if (!b) {
-      b = document.createElement("button");
-      b.id = "adm-botao";
-      b.className = "fixed bottom-3 left-3 z-[90] text-xs px-3 py-2 rounded-full bg-america-900 text-white/80 hover:text-white shadow-lg opacity-70 hover:opacity-100";
-      document.body.appendChild(b);
-    }
-    b.innerText = sessao ? "⚙ Painel (" + sessao.nome + ")" : "🔒 Entrar";
-    b.onclick = () => (sessao ? abrirPainel() : abrirLogin());
+  // ---------- Histórico de versões ----------
+  const fmtData = (d) => { const x = new Date(d); return isNaN(x) ? "data desconhecida" : x.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); };
+  async function api(metodo, url, corpo) {
+    try {
+      const r = await fetch(url, { method: metodo, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: corpo ? JSON.stringify(corpo) : undefined });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 401) { sair(); abrirLogin(); return { erro: "Sessão expirada. Entre de novo." }; }
+      return r.ok ? d : { erro: d.erro || "Erro." };
+    } catch (e) { return { erro: "Servidor indisponível." }; }
   }
-  document.addEventListener("DOMContentLoaded", desenharBotao);
+  async function abrirHistorico(k, aviso) {
+    const cab = `<button onclick="ADM.abrirLista('${k}')" class="${BS} !py-1.5">←</button>` + titulo("Histórico — " + SECOES[k].rotulo, "Versões anteriores que podem ser restauradas") + btnFechar;
+    modal(cab, `<p class="text-sm text-slate-500">Carregando…</p>`, "");
+    const d = await api("GET", "/api/dados?historico=" + k);
+    if (d.erro) return modal(cab, `<p class="text-red-600 text-sm">${esc(d.erro)}</p>`, "");
+    modal(cab, `
+      ${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">${aviso}</div>` : ""}
+      <div class="border rounded-xl p-3 mb-3 bg-america-100/50 text-sm"><b>Versão atual</b>${d.atual ? ` — salva em ${fmtData(d.atual.atualizado_em)}${d.atual.atualizado_por ? " por <b>" + esc(d.atual.atualizado_por) + "</b>" : ""}` : " — ainda não foi editada pelo painel"}</div>
+      ${d.versoes.length ? `<div class="space-y-2">${d.versoes.map((v) => `<div class="border rounded-xl p-3 flex items-center gap-3 flex-wrap"><div class="flex-1 min-w-0 text-sm">Versão de <b>${fmtData(v.salvo_em)}</b>${v.por ? " — por " + esc(v.por) : ""}<span class="block text-xs text-slate-400">${Math.round(v.tam / 1024)} KB</span></div><button onclick="ADM.restaurar('${k}',${v.id})" class="${BS} !py-1.5">↩ Restaurar</button></div>`).join("")}</div>` : `<p class="text-sm text-slate-500 border border-dashed rounded-xl p-6 text-center">Nenhuma versão antiga ainda. Elas aparecem depois da próxima alteração.</p>`}
+      <p class="text-[11px] text-slate-400 mt-3">São guardadas as 10 últimas versões. Restaurar também fica no histórico, então dá para voltar atrás.</p>`, "");
+  }
+  async function restaurar(k, id) {
+    if (!confirm("Restaurar esta versão? O conteúdo atual será substituído (mas fica guardado no histórico).")) return;
+    const d = await api("PUT", "/api/dados", { secao: k, restaurar: id });
+    if (d.erro) return abrirHistorico(k, `<span class="text-red-700">${esc(d.erro)}</span>`);
+    SECOES[k].set(d.conteudo); rerender(); showToast("Versão restaurada.");
+    abrirHistorico(k, "✅ Versão restaurada!");
+  }
+
+  // ---------- Trocar a própria senha ----------
+  function abrirSenha(aviso) {
+    modal(`<button onclick="ADM.abrirPainel()" class="${BS} !py-1.5">←</button>` + titulo("Trocar minha senha", esc(sessao.nome)) + btnFechar, `
+      ${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">${aviso}</div>` : ""}
+      <div data-enter class="max-w-sm grid gap-3">
+        ${campo("Senha atual", `<input id="sn-atual" type="password" autocomplete="current-password" class="${IN}">`)}
+        ${campo("Nova senha", `<input id="sn-nova" type="password" autocomplete="new-password" class="${IN}">`, "Mínimo de 6 caracteres")}
+        ${campo("Repita a nova senha", `<input id="sn-rep" type="password" autocomplete="new-password" class="${IN}">`)}
+      </div>`,
+      `<p id="adm-erro" class="text-red-600 text-sm mr-auto"></p><button onclick="ADM.abrirPainel()" class="${BS}">Cancelar</button><button id="adm-salvar" onclick="ADM.salvarSenha()" class="${BP}">Trocar senha</button>`);
+  }
+  async function salvarSenha() {
+    const nova = $("sn-nova").value;
+    if (nova.length < 6) return erroForm("A nova senha precisa ter pelo menos 6 caracteres.");
+    if (nova !== $("sn-rep").value) return erroForm("As senhas novas não são iguais.");
+    const d = await api("POST", "/api/senha", { atual: $("sn-atual").value, nova });
+    if (d.erro) return erroForm(d.erro);
+    showToast("Senha alterada."); abrirSenha("✅ Senha alterada com sucesso!");
+  }
+
+  // ---------- Atividade (quem fez o quê) + desfazer ----------
+  const ACAO = {
+    editar: ["fa-pen", "alterou"], restaurar: ["fa-rotate-left", "restaurou uma versão em"],
+    usuario_criar: ["fa-user-plus", "criou um usuário"], usuario_editar: ["fa-user-pen", "alterou um usuário"],
+    usuario_excluir: ["fa-user-minus", "excluiu um usuário"], usuario_posse: ["fa-crown", "passou a posse do site"],
+    senha_propria: ["fa-key", "trocou a própria senha"],
+    login: ["fa-right-to-bracket", "entrou no painel"], login_bloqueio: ["fa-shield-halved", "teve o login bloqueado por muitas senhas erradas"],
+  };
+  let ATV = [];
+  async function abrirAtividade(secao, aviso) {
+    ST.atvSecao = secao || "";
+    const cab = `<button onclick="ADM.abrirPainel()" class="${BS} !py-1.5">←</button>` + titulo("Atividade", "Tudo o que foi feito no painel, e como desfazer") + btnFechar;
+    modal(cab, `<p class="text-sm text-slate-500">Carregando…</p>`, "");
+    const d = await api("GET", "/api/atividade" + (secao ? "?secao=" + encodeURIComponent(secao) : ""));
+    if (d.erro) return modal(cab, `<p class="text-red-600 text-sm">${esc(d.erro)}</p>`, "");
+    ATV = d.itens;
+    const filtro = `<select onchange="ADM.abrirAtividade(this.value)" class="${IN} mb-3 sm:w-auto"><option value="">Todas as seções</option>${permitidas().map((k) => opt(k, SECOES[k].rotulo, secao)).join("")}</select>`;
+    const linha = (x, i) => {
+      const [ic, verbo] = ACAO[x.acao] || ["fa-circle", esc(x.acao)];
+      const rot = x.secao && SECOES[x.secao] ? SECOES[x.secao].rotulo : "";
+      const pode = x.disponivel && x.versao_id && x.secao && SECOES[x.secao];
+      return `<div class="border rounded-xl p-3 flex items-start gap-3 flex-wrap">
+        <span class="w-9 h-9 shrink-0 rounded-full bg-america-100 text-america-700 flex items-center justify-center"><i class="fa-solid ${ic}"></i></span>
+        <div class="flex-1 min-w-0 text-sm">
+          <div><b>${esc(x.usuario)}</b> ${x.papel ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${rotuloPapel(x.papel)}</span>` : ""} ${verbo}${rot ? ` <b>${esc(rot)}</b>` : ""}</div>
+          <div class="text-slate-600 break-words">${esc(x.resumo || "")}</div>
+          <div class="text-xs text-slate-400">${fmtData(x.em)}</div>
+        </div>
+        ${pode ? `<button onclick="ADM.desfazer(${i})" class="${BS} !py-1.5">↩ Desfazer</button>` : ""}
+      </div>`;
+    };
+    modal(cab, `${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">${aviso}</div>` : ""}${filtro}
+      <div class="space-y-2">${d.itens.map(linha).join("") || `<p class="text-sm text-slate-500 border border-dashed rounded-xl p-6 text-center">Nada registrado ainda. As próximas alterações aparecem aqui.</p>`}</div>
+      <p class="text-[11px] text-slate-400 mt-3">Este registro não pode ser apagado por ninguém. “Desfazer” devolve a seção ao estado em que ela estava antes daquela ação. O que está no site agora também fica guardado, então dá para voltar atrás de novo.</p>`, "");
+  }
+  async function desfazer(i) {
+    const x = ATV[i];
+    if (!x || !SECOES[x.secao]) return;
+    if (!confirm(`Desfazer a ação de ${x.usuario}?\n\n“${x.resumo}”\n\nA seção ${SECOES[x.secao].rotulo} volta ao estado de antes dela. Alterações feitas depois dessa ação também voltam atrás (mas ficam guardadas e podem ser restauradas).`)) return;
+    const d = await api("PUT", "/api/dados", { secao: x.secao, restaurar: x.versao_id });
+    if (d.erro) return abrirAtividade(ST.atvSecao, `<span class="text-red-700">${esc(d.erro)}</span>`);
+    SECOES[x.secao].set(d.conteudo); rerender(); showToast("Ação desfeita.");
+    abrirAtividade(ST.atvSecao, "✅ Ação desfeita! O site já voltou ao estado anterior.");
+  }
+
+  // ---------- Usuários (ADM e dono) ----------
+  async function abrirUsuarios(aviso) {
+    const cab = `<button onclick="ADM.abrirPainel()" class="${BS} !py-1.5">←</button>` + titulo("Usuários e senhas", ehDono() ? "Você é o dono: gerencia todos" : "Você gerencia a comissão técnica") + `<button onclick="ADM.novoUsuario()" class="${BP} ml-auto">＋ <span class="hidden sm:inline">Novo usuário</span></button><button onclick="ADM.fechar()" class="text-slate-400 hover:text-slate-700 text-xl px-2">✕</button>`;
+    modal(cab, `<p class="text-sm text-slate-500">Carregando…</p>`, "");
+    const d = await api("GET", "/api/usuarios");
+    if (d.erro) return modal(cab, `<p class="text-red-600 text-sm">${esc(d.erro)}</p>`, "");
+    USUARIOS = d;
+    const linha = (x, i) => {
+      const papelTxt = x.dono ? "👑 Dono do site" : x.papel === "adm" ? "Administrador" : "Comissão técnica";
+      const icone = x.dono ? "fa-crown" : x.papel === "adm" ? "fa-user-shield" : "fa-user-tie";
+      let acoes;
+      if (x.dono) acoes = `<span class="text-xs text-slate-500"><i class="fa-solid fa-lock"></i> Protegido${x.eu ? " (você)" : ""}</span>`;
+      else if (x.eu) acoes = `<span class="text-xs text-slate-500">(você)</span>`;
+      else if (x.gerenciavel) acoes = `<button onclick="ADM.redefinirSenha(${i})" class="${BS} !py-1.5">🔑 Nova senha</button>${ehDono() ? `<button onclick="ADM.mudarPapel(${i})" class="${BS} !py-1.5">${x.papel === "adm" ? "Tornar técnico" : "Tornar ADM"}</button>` : ""}${ehDono() && x.papel === "adm" ? `<button onclick="ADM.abrirPosse(${i})" class="${BS} !py-1.5" title="Passar a posse do site">👑 Passar posse</button>` : ""}<button onclick="ADM.excluirUsuario(${i})" class="${BD} !py-1.5" title="Excluir">🗑</button>`;
+      else acoes = `<span class="text-xs text-slate-400"><i class="fa-solid fa-lock"></i> Só o dono gerencia</span>`;
+      return `<div class="border rounded-xl p-3 flex items-center gap-3 flex-wrap ${x.dono ? "bg-gold-400/10 border-gold-500/40" : ""}"><span class="w-10 h-10 rounded-full ${x.dono ? "bg-gold-500" : "bg-america-700"} text-white flex items-center justify-center shrink-0"><i class="fa-solid ${icone}"></i></span><div class="flex-1 min-w-0"><div class="font-semibold text-sm">${esc(x.nome)} <span class="text-xs font-normal text-slate-400">@${esc(x.usuario)}</span></div><div class="text-xs text-slate-500">${papelTxt}</div></div><div class="flex items-center gap-2 flex-wrap justify-end">${acoes}</div></div>`;
+    };
+    modal(cab, `${aviso ? `<div class="mb-3 px-3 py-2 rounded-lg bg-green-50 border border-green-200 text-green-800 text-sm">${aviso}</div>` : ""}
+      <div class="space-y-2">${d.map(linha).join("")}</div>
+      <p class="text-[11px] text-slate-400 mt-3">O dono não pode ser excluído, rebaixado nem ter a senha trocada por outra pessoa. ADMs ajudantes editam o site e gerenciam só a comissão técnica.</p>`, "");
+  }
+  let USUARIOS = [];
+  function novoUsuario() {
+    modal(`<button onclick="ADM.abrirUsuarios()" class="${BS} !py-1.5">←</button>` + titulo("Novo usuário") + btnFechar, `
+      <div data-enter class="grid sm:grid-cols-2 gap-3 max-w-xl">
+        ${campo("Nome *", input("u-nome", "", 'enterkeyhint="next"'))}
+        ${campo("Usuário (para entrar) *", input("u-user", "", 'autocapitalize="none" autocorrect="off" placeholder="ex.: joao" enterkeyhint="next"'), "Letras e números, sem espaços")}
+        ${campo("Papel", `<select id="u-papel" class="${IN}">${opt("tecnico", "Comissão técnica (elenco, partidas e comissão)", "tecnico")}${ehDono() ? opt("adm", "Administrador ajudante (edita o site e gerencia a comissão)", "tecnico") : ""}</select>`, ehDono() ? "" : "Só o dono cria outros ADMs.")}
+        ${campo("Senha inicial *", `<input id="u-senha" type="text" enterkeyhint="done" class="${IN}">`, "Mínimo de 6 caracteres. Passe para a pessoa, que pode trocar depois.")}
+      </div>`,
+      `<p id="adm-erro" class="text-red-600 text-sm mr-auto"></p><button onclick="ADM.abrirUsuarios()" class="${BS}">Cancelar</button><button id="adm-salvar" onclick="ADM.criarUsuario()" class="${BP}">Criar usuário</button>`);
+    setTimeout(() => $("u-nome") && $("u-nome").focus(), 50);
+  }
+  async function criarUsuario() {
+    const d = await api("POST", "/api/usuarios", { nome: val("u-nome"), usuario: val("u-user"), papel: val("u-papel"), senha: $("u-senha").value });
+    if (d.erro) return erroForm(d.erro);
+    abrirUsuarios("✅ Usuário criado!");
+  }
+  async function redefinirSenha(i) {
+    const x = USUARIOS[i];
+    const s = prompt(`Nova senha para ${x.nome} (mínimo 6 caracteres):`);
+    if (s == null) return;
+    const d = await api("PUT", "/api/usuarios", { id: x.id, senha: s });
+    abrirUsuarios(d.erro ? `<span class="text-red-700">${esc(d.erro)}</span>` : "✅ Senha redefinida!");
+  }
+  async function mudarPapel(i) {
+    const x = USUARIOS[i], novo = x.papel === "adm" ? "tecnico" : "adm";
+    if (!confirm(`${novo === "adm" ? "Tornar" : "Rebaixar"} ${x.nome} (@${x.usuario}) a ${novo === "adm" ? "ADM" : "comissão técnica"}?`)) return;
+    const d = await api("PUT", "/api/usuarios", { id: x.id, papel: novo });
+    abrirUsuarios(d.erro ? `<span class="text-red-700">${esc(d.erro)}</span>` : "✅ Papel alterado!");
+  }
+  async function excluirUsuario(i) {
+    const x = USUARIOS[i];
+    if (!confirm(`Excluir o usuário “${x.nome}” (@${x.usuario})? Ele perde o acesso na hora.`)) return;
+    const d = await api("DELETE", "/api/usuarios?id=" + x.id);
+    abrirUsuarios(d.erro ? `<span class="text-red-700">${esc(d.erro)}</span>` : "🗑 Usuário excluído.");
+  }
+  // Passar a posse: confirma com a própria senha do dono
+  function abrirPosse(i) {
+    const x = USUARIOS[i];
+    ST.posse = i;
+    modal(`<button onclick="ADM.abrirUsuarios()" class="${BS} !py-1.5">←</button>` + titulo("Passar a posse do site", `Para ${esc(x.nome)} (@${esc(x.usuario)})`) + btnFechar, `
+      <div data-enter class="max-w-sm grid gap-3">
+        <div class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm">Depois disso <b>${esc(x.nome)}</b> será o dono e você passa a ser um ADM comum. Só o novo dono poderá desfazer.</div>
+        ${campo("Sua senha, para confirmar", `<input id="po-senha" type="password" autocomplete="current-password" enterkeyhint="done" class="${IN}">`)}
+      </div>`,
+      `<p id="adm-erro" class="text-red-600 text-sm mr-auto"></p><button onclick="ADM.abrirUsuarios()" class="${BS}">Cancelar</button><button id="adm-salvar" onclick="ADM.confirmarPosse()" class="${BP}">Passar a posse</button>`);
+    setTimeout(() => $("po-senha") && $("po-senha").focus(), 50);
+  }
+  async function confirmarPosse() {
+    const x = USUARIOS[ST.posse];
+    if (!x) return;
+    const d = await api("PUT", "/api/usuarios", { id: x.id, tornarDono: true, minhaSenha: $("po-senha").value });
+    if (d.erro) return erroForm(d.erro);
+    await atualizarEu(); desenharConta();
+    abrirUsuarios(`✅ ${esc(x.nome)} agora é o dono do site.`);
+  }
+
+  // ---------- Conta, botão + e botões de editar no próprio site ----------
+  const MB = "flex items-center gap-3 w-full text-left px-4 py-3.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-america-800 hover:text-white transition";
+  const ACOES_ROTA = { inicio: ["noticias", "partidas", "parceiros"], historia: ["historia"], gestao: ["gestao"], modalidades: ["elenco", "comissao"], partidas: ["partidas"], noticias: ["noticias"], negocios: ["parceiros"], contatos: ["parceiros"] };
+
+  // Abertos a partir do site: ao salvar/cancelar a janela fecha e você volta para a página
+  function editar(k, idx) {
+    if (!sessao || !SECOES[k] || !SECOES[k].papeis.includes(sessao.papel)) return;
+    ST.inline = true; abrirItem(k, idx);
+  }
+  const novo = (k) => editar(k, -1);
+  const apagar = (k, i) => excluir(k, i, true);
+  const abrirConta = () => (sessao ? abrirPainel() : abrirLogin());
+
+  function injetarBarras() {
+    document.querySelectorAll(".ed-bar").forEach((e) => e.remove());
+    if (!sessao) return;
+    document.querySelectorAll("[data-ed]").forEach((el) => {
+      const [k, i] = el.dataset.ed.split(":");
+      if (!SECOES[k] || !SECOES[k].papeis.includes(sessao.papel)) return;
+      const bar = document.createElement("div");
+      bar.className = "ed-bar";
+      bar.innerHTML = `<button type="button" title="Editar" aria-label="Editar"><i class="fa-solid fa-pen"></i></button><button type="button" class="ed-del" title="Excluir" aria-label="Excluir"><i class="fa-solid fa-trash"></i></button>`;
+      const parar = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      bar.onclick = (ev) => ev.stopPropagation();
+      bar.children[0].onclick = (ev) => { parar(ev); editar(k, Number(i)); };
+      bar.children[1].onclick = (ev) => { parar(ev); apagar(k, Number(i)); };
+      el.appendChild(bar);
+    });
+  }
+  let agendado = false;
+  const agendar = () => { if (agendado) return; agendado = true; requestAnimationFrame(() => { agendado = false; injetarBarras(); }); };
+
+  function fabMontar() {
+    let f = $("ed-fab");
+    if (!sessao) { if (f) f.remove(); return; }
+    if (f) return;
+    f = document.createElement("div");
+    f.id = "ed-fab";
+    f.innerHTML = `<div id="ed-fab-menu" class="hidden"></div><button id="ed-fab-btn" type="button" aria-expanded="false" aria-label="Adicionar ou editar" onclick="ADM.fabToggle()"><i class="fa-solid fa-plus"></i></button>`;
+    document.body.appendChild(f);
+  }
+  function fabItens() {
+    const rota = (typeof currentState !== "undefined" && currentState.route) || "inicio";
+    const b = (txt, fn, cls = "") => `<button type="button" class="${cls}" onclick="${fn}">${txt}</button>`;
+    return (ACOES_ROTA[rota] || []).filter((k) => SECOES[k].papeis.includes(sessao.papel)).map((k) => b(`＋ ${CFG[k].novoRot}`, `ADM.fabFechar();ADM.novo('${k}')`)).join("")
+      + b("🕘 Atividade e desfazer", "ADM.fabFechar();ADM.abrirAtividade()")
+      + b(edOff ? "✏️ Mostrar botões de edição" : "🙈 Esconder botões de edição", "ADM.alternarEdicao()")
+      + b("⚙ Painel completo", "ADM.fabFechar();ADM.abrirPainel()", "ed-sep");
+  }
+  function fabToggle() {
+    const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
+    if (!m) return;
+    const abrir = m.classList.contains("hidden");
+    if (abrir) m.innerHTML = fabItens();
+    m.classList.toggle("hidden", !abrir);
+    btn.setAttribute("aria-expanded", String(abrir));
+  }
+  function fabFechar() {
+    const m = $("ed-fab-menu"), btn = $("ed-fab-btn");
+    if (m) m.classList.add("hidden");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+  function alternarEdicao() {
+    edOff = !edOff;
+    try { sessionStorage.setItem("america_ed_off", edOff ? "1" : "0"); } catch (e) {}
+    fabFechar(); desenharConta();
+    showToast(edOff ? "Botões de edição escondidos. Veja o site como o torcedor." : "Botões de edição visíveis.");
+  }
+
+  // Botão da conta no cabeçalho + itens da conta dentro do menu de 3 tracinhos
+  function desenharConta() {
+    const b = $("conta-btn");
+    if (b) {
+      b.innerHTML = sessao
+        ? `<i class="fa-solid ${ehDono() ? "fa-crown text-gold-400" : "fa-user-shield"}"></i><span class="hidden sm:inline max-w-[8rem] truncate">${esc(String(sessao.nome || "").split(" ")[0])}</span>`
+        : `<i class="fa-solid fa-lock"></i><span class="hidden sm:inline">Entrar</span>`;
+      b.setAttribute("aria-label", sessao ? "Meu painel" : "Entrar");
+    }
+    const mc = $("menu-conta");
+    if (mc) {
+      const item = (ic, t, fn) => `<button type="button" onclick="toggleMobileMenu(false);${fn}" class="${MB}"><i class="fa-solid ${ic} w-5 text-center text-emerald-400"></i><span>${t}</span></button>`;
+      mc.innerHTML = sessao
+        ? `<p class="px-4 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">${ehDono() ? "👑 Dono" : sessao.papel === "adm" ? "Administrador" : "Comissão técnica"} · ${esc(sessao.nome)}</p>`
+          + item("fa-gauge", "Meu painel", "ADM.abrirPainel()") + item("fa-clock-rotate-left", "Atividade e desfazer", "ADM.abrirAtividade()")
+          + item(edOff ? "fa-pen" : "fa-eye-slash", edOff ? "Mostrar botões de edição" : "Esconder botões de edição", "ADM.alternarEdicao()")
+          + item("fa-right-from-bracket", "Sair", "ADM.sair()")
+        : item("fa-lock", "Entrar (ADM e comissão técnica)", "ADM.abrirLogin()");
+    }
+    document.body.classList.toggle("ed-on", !!sessao);
+    document.body.classList.toggle("ed-off", !!sessao && edOff);
+    fabMontar(); injetarBarras();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    ["app-content", "parceiros-faixa"].forEach((id) => { const el = $(id); if (el) new MutationObserver(agendar).observe(el, { childList: true }); });
+    desenharConta();
+  });
+  window.addEventListener("load", () => { if (token) atualizarEu().then(desenharConta); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#ed-fab")) fabFechar(); });
+  // Enter envia os formulários simples (nova senha, novo usuário…), como no login
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing) return;
+    const t = e.target;
+    if (!t.closest || !t.closest("[data-enter]") || t.tagName === "TEXTAREA" || t.tagName === "BUTTON" || t.isContentEditable) return;
+    e.preventDefault();
+    const b = $("adm-salvar");
+    if (b && !b.disabled) b.click();
+  });
 
   // ---------- API pública (usada pelos onclick do HTML) ----------
   window.ADM = {
     fechar, login, sair, abrirPainel, abrirLista, abrirItem, cancelar, salvar, excluir, mover, filtrar,
     escolherFoto, removerFoto, fmt, guardarSel, inserirImagem, colar,
+    abrirHistorico, restaurar, abrirSenha, salvarSenha, abrirUsuarios, novoUsuario, criarUsuario, redefinirSenha, excluirUsuario,
+    abrirLogin, verSenha, abrirConta, editar, novo, apagar, abrirAtividade, desfazer, mudarPapel, abrirPosse, confirmarPosse,
+    fabToggle, fabFechar, alternarEdicao,
     abaPt, statusPt, penPt, contarEsc, evAdd, evDel, evTxt, evSel, evTipo, evTime, usarPlacarLances,
   };
 })();

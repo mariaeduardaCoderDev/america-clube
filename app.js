@@ -50,6 +50,9 @@ function getAmericaCrestSVG(className = "w-full h-full") {
 }
 
 // ==================== ESTADO DA APLICAÇÃO ====================
+// Marca cada item editável (o painel ADM usa isso para mostrar ✏️ / 🗑 em cima do card). Visitantes não veem nada.
+const edAttr = (secao, idx) => (idx >= 0 ? ` data-ed="${secao}:${idx}"` : "");
+
 let currentState = {
   route: "inicio",
   modalidadeAtiva: "futebol",
@@ -179,9 +182,6 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") toggleMobileMenu(false);
-});
-window.matchMedia("(min-width: 1280px)").addEventListener("change", (e) => {
-  if (e.matches) toggleMobileMenu(false);
 });
 
 // ==================== ROTEAMENTO SPA ====================
@@ -393,7 +393,7 @@ function renderInicio() {
                             ${destaquesNoticias
                               .map(
                                 (noticia) => `
-                                <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+                                <article ${edAttr("noticias", AMERICA_DATA.noticias.indexOf(noticia))} class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
                                     <div class="h-44 emerald-gradient p-6 flex flex-col justify-between text-white relative overflow-hidden">
                                         ${noticia.imagem ? `<img src="${noticia.imagem}" alt="${noticia.titulo}" class="absolute inset-0 w-full h-full ${noticia.imagemContain ? "object-contain bg-white pt-12 pb-9 px-4" : "object-cover"}" onerror="this.style.display='none'">${noticia.imagemContain ? "" : `<div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>`}` : `<i class="fa-solid ${noticia.imagemIcone} text-7xl text-white/10 absolute -right-3 -bottom-3"></i>`}
                                         <span class="relative z-10 bg-america-950/70 backdrop-blur-sm text-emerald-300 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full w-fit">${noticia.categoria}</span>
@@ -485,7 +485,7 @@ function renderHistoria() {
                                     <div class="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-america-700 text-white shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 font-sport text-xs font-bold">
                                         ${idx + 1}
                                     </div>
-                                    <div class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-america-700 transition">
+                                    <div ${edAttr("historia", idx)} class="w-[calc(100%-3.5rem)] md:w-[calc(50%-2.5rem)] bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:border-america-700 transition">
                                         <span class="font-sport text-xl font-bold text-america-700">${item.ano}</span>
                                         <h3 class="font-display text-lg font-extrabold text-america-900 mt-1 mb-2">${item.titulo}</h3>
                                         <p class="text-sm text-slate-600 leading-relaxed">${item.desc}</p>
@@ -547,7 +547,7 @@ function renderGestao() {
   const cardDemais = (g) =>
     g.ativo
       ? `
-            <article class="h-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
+            <article ${edAttr("gestao", AMERICA_DATA.gestao.indexOf(g))} class="h-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col">
               <div class="flex items-center gap-4">
                 ${gestaoAvatar(g, "w-16 h-16 rounded-xl bg-america-900 text-white border border-america-700 flex-shrink-0", "text-xl")}
                 <div class="min-w-0">
@@ -559,7 +559,7 @@ function renderGestao() {
               <p class="text-sm text-slate-600 leading-relaxed mt-1">${g.bio}</p>
             </article>`
       : `
-            <article class="h-full bg-white/60 rounded-2xl border-2 border-dashed border-america-700/30 p-6 flex flex-col">
+            <article ${edAttr("gestao", AMERICA_DATA.gestao.indexOf(g))} class="h-full bg-white/60 rounded-2xl border-2 border-dashed border-america-700/30 p-6 flex flex-col">
               <div class="flex items-center gap-4">
                 ${gestaoAvatar(g, "w-16 h-16 rounded-xl bg-america-100 text-america-700 border border-america-700/20 flex-shrink-0", "text-2xl")}
                 <div class="min-w-0">
@@ -602,7 +602,7 @@ function renderGestao() {
               <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <!-- Presidente -->
-                <article class="bg-america-950 text-white rounded-3xl shadow-2xl border border-america-700 overflow-hidden max-w-4xl mx-auto">
+                <article ${edAttr("gestao", 0)} class="bg-america-950 text-white rounded-3xl shadow-2xl border border-america-700 overflow-hidden max-w-4xl mx-auto">
                   <div class="grid grid-cols-1 md:grid-cols-12">
                     <div class="md:col-span-4 bg-america-900 flex items-center justify-center p-8">
                       ${gestaoAvatar(presidente, "w-44 h-44 sm:w-52 sm:h-52 rounded-full border-4 border-emerald-400/60 bg-america-800 shadow-xl", "text-6xl text-white")}
@@ -743,8 +743,8 @@ function renderModalidades() {
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         ${mod.comissao
                                           .map(
-                                            (c) => `
-                                            <div class="bg-white p-3 rounded-lg border border-slate-200/80 flex items-center gap-3">
+                                            (c, ci) => `
+                                            <div ${currentState.modalidadeAtiva === "futebol" ? edAttr("comissao", ci) : ""} class="bg-white p-3 rounded-lg border border-slate-200/80 flex items-center gap-3">
                                                 <div class="relative w-11 h-11 rounded-full bg-america-100 text-america-700 flex items-center justify-center overflow-hidden flex-shrink-0">
                                                     <i class="fa-solid fa-user text-sm opacity-60"></i>
                                                     ${c.foto ? `<img src="${c.foto}" alt="${c.nome}" class="absolute inset-0 w-full h-full object-cover object-top" onerror="this.remove()">` : ""}
@@ -798,7 +798,7 @@ function renderModalidades() {
                                 ${atletasFiltrados
                                   .map(
                                     (atleta) => `
-                                    <div onclick="openAthleteModal('${currentState.modalidadeAtiva}', ${mod.atletas.indexOf(atleta)})" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-america-700 transition-all duration-300 flex flex-col">
+                                    <div ${currentState.modalidadeAtiva === "futebol" ? edAttr("elenco", mod.atletas.indexOf(atleta)) : ""} onclick="openAthleteModal('${currentState.modalidadeAtiva}', ${mod.atletas.indexOf(atleta)})" class="group cursor-pointer bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl hover:border-america-700 transition-all duration-300 flex flex-col">
                                         <!-- Topo do card: foto do atleta (com fallback para silhueta + número) -->
                                         <div class="emerald-gradient text-white relative overflow-hidden ${atleta.foto ? "aspect-[4/5]" : "h-48"}">
                                             <span class="font-sport text-[9rem] leading-none font-bold text-white/10 absolute -right-2 -bottom-6 select-none">${atleta.num}</span>
@@ -912,7 +912,7 @@ function renderNoticias() {
                             ${lista
                               .map(
                                 (n) => `
-                                <article class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
+                                <article ${edAttr("noticias", AMERICA_DATA.noticias.indexOf(n))} class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl transition flex flex-col">
                                     <div class="h-48 emerald-gradient p-6 flex flex-col justify-between text-white relative">
                                         ${n.imagem ? `<img src="${n.imagem}" alt="${n.titulo}" class="absolute inset-0 w-full h-full ${n.imagemContain ? "object-contain bg-white pt-12 pb-9 px-4" : "object-cover"}" onerror="this.style.display='none'">${n.imagemContain ? "" : `<div class="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/60"></div>`}` : `<i class="fa-solid ${n.imagemIcone} text-8xl text-white/10 absolute right-4 bottom-2"></i>`}
                                         <div class="relative z-10 flex items-center justify-between">

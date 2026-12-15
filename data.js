@@ -340,6 +340,20 @@ const AMERICA_DATA = {
     },
   ],
 
+  parceiros: [
+    { categoria: "Patrocinador Master", master: true, ativo: false, nome: "", link: "", logo: "" },
+    { categoria: "Material Esportivo", ativo: false, nome: "", link: "", logo: "" },
+    {
+      categoria: "Parceiro Oficial",
+      ativo: true,
+      nome: "Pesqueiro Escama de Prata",
+      link: "https://www.instagram.com/pesqueiro_escama_de_prata?dmpr=a3NkbHEwNWZzZmRp",
+      logo: "img/patrocinadores/escamaprata.jpeg",
+    },
+    { categoria: "Patrocinador Ouro", ativo: false, nome: "", link: "", logo: "" },
+    { categoria: "Transporte Oficial", ativo: false, nome: "", link: "", logo: "" },
+  ],
+
   noticias: [
   {
     id: 2,

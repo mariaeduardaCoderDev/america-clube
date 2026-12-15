@@ -81,3 +81,68 @@
   color: #ffffff;
   box-shadow: inset 3px 0 0 #10a35b;
 }
+
+
+/* ==================== MODERNIZAÇÃO ==================== */
+html { -webkit-text-size-adjust: 100%; }
+body { text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid #10a35b; outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Cabeçalho: vidro fosco + filete de luz embaixo */
+header.sticky { background: rgba(0, 61, 31, 0.88); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+header.sticky::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(16, 163, 91, 0.7), transparent); pointer-events: none; }
+
+/* Menu principal: pílula em vez de sublinhado */
+header .nav-btn { border-radius: 9999px; padding: 0.5rem 0.85rem; border-bottom: 0; }
+header .nav-btn:hover { background-color: rgba(255, 255, 255, 0.08); }
+header .nav-btn.nav-active { background-color: rgba(16, 163, 91, 0.28); box-shadow: inset 0 0 0 1px rgba(16, 163, 91, 0.55); border-bottom: 0; }
+
+/* Menu de 3 tracinhos (celular e computador): gaveta no canto direito */
+.menu-drawer { position: absolute; top: 100%; right: 0; width: 100%; max-height: calc(100dvh - 5rem); box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35); overscroll-behavior: contain; }
+@media (min-width: 640px) { .menu-drawer { width: 23rem; border-bottom-left-radius: 1.25rem; border-left: 1px solid rgba(0, 107, 56, 0.6); } }
+.menu-drawer:not(.hidden) { animation: drawerIn 0.2s ease-out; }
+@keyframes drawerIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+/* Faixa de campo no topo das páginas */
+.stadium-hero { position: relative; isolation: isolate; }
+.stadium-hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.5;
+  background:
+    radial-gradient(circle at 50% 120%, transparent 0 11rem, rgba(255, 255, 255, 0.09) 11rem calc(11rem + 2px), transparent calc(11rem + 2px)),
+    linear-gradient(90deg, transparent calc(50% - 1px), rgba(255, 255, 255, 0.07) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+/* Campos de formulário do site */
+input, select, textarea { font: inherit; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(16, 163, 91, 0.25); }
+
+/* ==================== EDIÇÃO NO PRÓPRIO SITE (só aparece logado) ==================== */
+[data-ed] { position: relative; }
+body.ed-on [data-ed] { outline: 2px dashed rgba(16, 163, 91, 0.5); outline-offset: 3px; }
+.ed-bar { position: absolute; top: 0.5rem; right: 0.5rem; z-index: 30; display: flex; gap: 0.15rem; padding: 0.2rem; border-radius: 9999px; background: rgba(0, 36, 18, 0.9); backdrop-filter: blur(6px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3); }
+.ed-bar button { width: 2.1rem; height: 2.1rem; border-radius: 9999px; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; transition: background 0.15s; }
+.ed-bar button:hover { background: #10a35b; }
+.ed-bar button.ed-del:hover { background: #dc2626; }
+@media (pointer: coarse) { .ed-bar button { width: 2.6rem; height: 2.6rem; font-size: 1rem; } }
+body.ed-off .ed-bar { display: none; }
+body.ed-off [data-ed] { outline: 0; }
+
+#ed-fab { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 90; }
+#ed-fab-btn { width: 3.5rem; height: 3.5rem; border-radius: 9999px; background: #10a35b; color: #fff; font-size: 1.35rem; box-shadow: 0 10px 25px rgba(0, 61, 31, 0.45); display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.2s; }
+#ed-fab-btn[aria-expanded="true"] { transform: rotate(45deg); background: #003d1f; }
+#ed-fab-menu { position: absolute; right: 0; bottom: 4.3rem; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; }
+#ed-fab-menu button { white-space: nowrap; background: #fff; color: #003d1f; border: 1px solid #cbd5e1; border-radius: 9999px; padding: 0.6rem 1rem; font-size: 0.85rem; font-weight: 700; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
+#ed-fab-menu button:hover { background: #e6f4ed; }
+#ed-fab-menu button.ed-sep { background: #003d1f; color: #fff; border-color: #003d1f; }
+
+/* Janela do painel em tela cheia no celular */
+@media (max-width: 639px) {
+  #adm-modal { padding: 0 !important; align-items: stretch !important; }
+  #adm-box { max-width: none !important; max-height: none !important; height: 100dvh; border-radius: 0 !important; display: flex; flex-direction: column; }
+  #adm-box > div:nth-child(2) { flex: 1; overflow-y: auto; }
+}

@@ -249,7 +249,7 @@ function cartaoPartida(p) {
     "font-display font-extrabold text-xs sm:text-sm uppercase text-america-900 leading-tight",
   );
   return `
-    <article onclick="openPartidaModal(${idx})" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-america-700 shadow-sm hover:shadow-xl transition overflow-hidden">
+    <article ${edAttr("partidas", idx)} onclick="openPartidaModal(${idx})" class="cursor-pointer bg-white rounded-2xl border border-slate-200 hover:border-america-700 shadow-sm hover:shadow-xl transition overflow-hidden">
       <div class="flex items-center justify-between gap-3 px-5 py-3 bg-gelo border-b border-slate-100">
         <div class="min-w-0">
           <span class="block text-xs font-bold uppercase tracking-wider text-america-700 truncate">${p.competicao || "Competição a definir"}${p.fase ? ` • ${p.fase}` : ""}</span>

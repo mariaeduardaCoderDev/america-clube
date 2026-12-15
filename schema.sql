@@ -44,3 +44,4 @@ CREATE TABLE IF NOT EXISTS login_tentativas (
   janela_ini BIGINT NOT NULL DEFAULT 0,
   bloqueado_ate BIGINT NOT NULL DEFAULT 0
 );
+SELECT usuario, nome, papel, dono FROM usuarios;

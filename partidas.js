@@ -280,6 +280,122 @@ function proximaPartida() {
   );
 }
 
+// ---------- AGENDA DE JOGOS (calendário + lista) ----------
+// Usa as mesmas partidas de AMERICA_DATA.partidas: "agendada" = jogo futuro, "finalizada" = já jogado.
+let agendaMes = null; // { y, m } mês exibido no calendário (m = 1..12)
+
+function isoHoje() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function mudarMesAgenda(delta) {
+  if (!agendaMes) return;
+  let m = agendaMes.m + delta, y = agendaMes.y;
+  if (m < 1) { m = 12; y--; } else if (m > 12) { m = 1; y++; }
+  agendaMes = { y, m };
+  document.getElementById("app-content").innerHTML = renderPartidas();
+}
+function irParaHojeAgenda() {
+  agendaMes = null;
+  document.getElementById("app-content").innerHTML = renderPartidas();
+}
+
+function calendarioAgenda(todas, proximas) {
+  // Mês inicial: o do próximo jogo com data; se não houver, o mês atual
+  if (!agendaMes) {
+    const ref = partesData((proximas.find((p) => partesData(p.data)) || {}).data) || partesData(isoHoje());
+    agendaMes = { y: ref.y, m: ref.mo };
+  }
+  const { y, m } = agendaMes;
+  const hoje = isoHoje();
+  const diasNoMes = new Date(y, m, 0).getDate();
+  const offset = new Date(y, m - 1, 1).getDay(); // 0 = domingo
+  const nomeMes = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"][m - 1];
+
+  let celulas = "";
+  for (let i = 0; i < offset; i++) celulas += `<div class="min-h-[64px] sm:min-h-[84px]"></div>`;
+  for (let d = 1; d <= diasNoMes; d++) {
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const jogos = todas.filter((p) => p.data === iso);
+    const chips = jogos.map((p) => {
+      const fin = partidaFinalizada(p);
+      const pl = fin ? placarPartida(p) : null;
+      const rotulo = fin && pl ? `${pl.a}x${pl.d}` : (p.horario || "Jogo");
+      const cor = fin ? "bg-slate-700" : "bg-america-700";
+      return `<button type="button" onclick="openPartidaModal(${AMERICA_DATA.partidas.indexOf(p)})" title="América x ${p.adversario || "A definir"}"
+        class="block w-full mt-1 px-1 py-0.5 rounded ${cor} text-white text-[10px] sm:text-[11px] font-bold leading-tight truncate hover:opacity-90">
+        <span class="hidden sm:inline">${rotulo} </span>${p.adversario || "A definir"}</button>`;
+    }).join("");
+    const ehHoje = iso === hoje;
+    celulas += `
+      <div class="min-h-[64px] sm:min-h-[84px] rounded-lg border ${jogos.length ? "border-america-700/40 bg-america-50" : "border-slate-100 bg-white"} p-1">
+        <span class="inline-flex items-center justify-center text-[11px] font-bold ${ehHoje ? "bg-america-700 text-white rounded-full w-5 h-5" : "text-slate-500"}">${d}</span>
+        ${chips}
+      </div>`;
+  }
+
+  return `
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <button type="button" onclick="mudarMesAgenda(-1)" aria-label="Mês anterior" class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-gelo text-america-900"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="text-center">
+          <span class="block font-display font-extrabold text-america-900 uppercase tracking-wider">${nomeMes} ${y}</span>
+          <button type="button" onclick="irParaHojeAgenda()" class="text-[11px] font-bold text-america-700 hover:underline">Ir para hoje</button>
+        </div>
+        <button type="button" onclick="mudarMesAgenda(1)" aria-label="Próximo mês" class="w-9 h-9 rounded-lg border border-slate-200 hover:bg-gelo text-america-900"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-xs font-bold uppercase text-slate-400 mb-1">
+        ${DIAS_SEMANA.map((s) => `<span>${s}</span>`).join("")}
+      </div>
+      <div class="grid grid-cols-7 gap-1">${celulas}</div>
+    </div>`;
+}
+
+function listaAgenda(proximas) {
+  if (!proximas.length) {
+    return `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">Nenhum jogo agendado no momento.</div>`;
+  }
+  return `<div class="space-y-3">${proximas.map((p) => {
+    const idx = AMERICA_DATA.partidas.indexOf(p);
+    const pd = partesData(p.data);
+    return `
+      <article ${edAttr("partidas", idx)} onclick="openPartidaModal(${idx})" class="cursor-pointer flex items-stretch bg-white rounded-2xl border border-slate-200 hover:border-america-700 shadow-sm hover:shadow-lg transition overflow-hidden">
+        <div class="flex flex-col items-center justify-center w-20 flex-shrink-0 bg-america-900 text-white py-3">
+          <span class="font-sport text-3xl font-bold leading-none">${pd ? String(pd.d).padStart(2, "0") : "--"}</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">${pd ? MESES_ABREV[pd.mo - 1] : "A definir"}</span>
+        </div>
+        <div class="flex-1 min-w-0 px-4 py-3">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-america-700 truncate">${p.competicao || "Competição a definir"}${p.fase ? ` • ${p.fase}` : ""}</span>
+          <span class="block font-display font-extrabold text-america-900 truncate">América Clube x ${p.adversario || "A definir"}</span>
+          <span class="block text-xs text-slate-500 truncate">
+            ${pd ? diaSemana(p.data) + " • " : ""}${p.horario || "Horário a definir"} • <i class="fa-solid fa-location-dot text-america-700"></i> ${p.local || "Local a definir"}
+          </span>
+        </div>
+        <div class="hidden sm:flex items-center pr-4 text-america-700"><i class="fa-solid fa-arrow-right"></i></div>
+      </article>`;
+  }).join("")}</div>`;
+}
+
+function agendaJogos(todas, agendadas) {
+  const botao = typeof btnMaisSecao === "function" ? btnMaisSecao("partidas", "+ Agendar jogo", { status: "agendada" }) : "";
+  return `
+    <div class="mb-12">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h2 class="font-display text-lg font-extrabold text-america-900 uppercase tracking-wider flex items-center gap-2.5">
+          <i class="fa-solid fa-calendar-days text-america-700"></i>Agenda de Jogos
+        </h2>
+        ${botao}
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-3">${calendarioAgenda(todas, agendadas)}</div>
+        <div class="lg:col-span-2">
+          <h3 class="font-display text-sm font-extrabold text-america-900 uppercase tracking-wider mb-3">Próximos jogos</h3>
+          ${listaAgenda(agendadas)}
+        </div>
+      </div>
+    </div>`;
+}
+
 // ---------- PÁGINA: JOGOS & RESULTADOS ----------
 function renderPartidas() {
   const todas = AMERICA_DATA.partidas.slice();
@@ -321,9 +437,9 @@ function renderPartidas() {
         </p>
       </div>`;
   } else {
-    if (mostrarAgendadas.length) corpo += `<div class="mb-12">${titulo("Próximos jogos", "fa-calendar-day")}${grade(mostrarAgendadas)}</div>`;
+    if (f === "Todas" || f === "Agendadas") corpo += agendaJogos(todas, agendadas);
     if (mostrarRealizadas.length) corpo += `<div class="mb-12">${titulo("Resultados", "fa-flag-checkered")}${grade(mostrarRealizadas)}</div>`;
-    if (!mostrarAgendadas.length && !mostrarRealizadas.length) {
+    if (!mostrarAgendadas.length && !mostrarRealizadas.length && f !== "Todas" && f !== "Agendadas") {
       corpo = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Nenhuma partida encontrada neste filtro.</div>`;
     }
   }
